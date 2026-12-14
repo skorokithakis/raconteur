@@ -1,33 +1,45 @@
 # Raconteur R-01
 
-Raconteur is a contactless music player for the desk. The intent is that placing a tagged token on the reader plays the music attached to that token, with no screen and no scrolling: one object, one album, one gesture.
+I want to build a music player that my kid can use before they can read. The idea is that you put a little figurine on top of it and it plays the music associated with that figurine.
 
-The current design direction is an upright cube: a circular reader on top, an oversized orange EC11 push dial, a circular speaker grille on the front, three vertical buttons, and five diffused NeoPixel bars on one strip. It is an unmodelled design direction, not a built device.
+I'm calling it Raconteur, and I'm trying to make it look like something Teenage Engineering would make, mostly because I really like how their stuff looks.
 
 [![Early cube concept](concepts/fox-alternative.png)](concepts/fox-alternative.png)
 
-*Early cube concept. The fox figure is not part of the current design, and this is not a built device.*
+This is an early render of the cube, not a photo of something I've built. I'm keeping the big orange knob, but not the fox.
+
+Each figurine would have a little contactless tag underneath it, so the player could tell which one you'd put down. I haven't figured out what the figurines themselves will look like yet.
 
 ## Project log
 
-The first concept put a small robot figure on the central stage, making the token a character standing on the player.
+The first design was quite a bit flatter than the cube, and it had a little robot on it:
 
 [![Original Raconteur robot concept](concepts/original-concept.png)](concepts/original-concept.png)
 
-The horizontal deck went first because GPT produced a printable mockup of it, which made it the easiest starting point. That deck became the only model.
+I liked both designs, but I started with the flat one for a very simple reason: GPT gave me a printable model of it.
+
+I took the robot off the model and kept the round puck it stood on, which has a recess underneath for a tag. Then I started looking at how much room I had for the bits that would actually play music.
+
+I had 22.4 mm under the puck reader, and I reckoned the holder for my two 18650 cells would take up about 22 mm of that. I still need to measure the holder, but that left me a fairly optimistic 0.4 mm for the reader itself.
+
+So I asked for another render with a thicker case. I never got around to making the printable model any thicker.
 
 [![Raconteur horizontal deck](concepts/r-01-mockup.png)](concepts/r-01-mockup.png)
 
-The robot was removed, but the puck stayed as the token carrier. The puck only has a recess for an optional tag.
+I already have an EC11 rotary encoder for the volume knob. You can also press down on the shaft, so I could use it to mute the player without having to find room for another button.
 
-In the deck, about 22.4 mm is available under the stage, while the holder estimate is a nominal 22 mm. That leaves little clearance, and the estimate is not confirmed. The deck render proposes a thicker case, but the CAD has not been changed.
+The five little bars next to the knob are supposed to show the volume. They're just recesses in the model, and I really don't want to solder five tiny LEDs individually. Luckily, I have a fairly dense NeoPixel strip, so I can space the bars to match the LEDs on it.
 
-The EC11 encoder's push switch could take on a function that would otherwise need a separate control.
+At this point I decided to go back to the cube.
 
-The deck model still has five cosmetic meter slots. For the cube, we plan to light all five bars with one NeoPixel strip behind a diffuser. That saves us from soldering five tiny LEDs individually. We'll measure the spacing between LEDs on the strip before setting the distance between bars.
-
-The project later returned to the upright cube as the current design direction. Its early render shows a fox figure that is not part of the design. The cube is unmodelled, so its reader, dial, buttons, bars, and service panel are plans.
+I'll keep the reader and volume knob on top, with the speaker and three playback buttons on the front. I also want to put the five bars on the front of the cube, with a diffuser between them and the strip.
 
 ## Status
 
-The repository ships `model.py` and the concept images; running `model.py` locally produces the deck STEP and STL. The only model is the horizontal deck, an appearance-and-fit prototype for adults with no audio electronics or firmware and cosmetic controls. It contains small detachable parts. The cube is unmodelled, and neither the deck parts nor the cube have been built. [PROJECT.md](PROJECT.md) covers the deck history, dimensions, printing and assembly, hardware plans, unknowns, safety, and outstanding work.
+I haven't built either version yet. Next I need to measure the parts I have, including the spacing between the LEDs, so I can start modelling the cube.
+
+If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. I haven't printed it yet, the controls are just for show, and I haven't added any audio electronics or written the firmware.
+
+**The printable mockup is for adults only.** It has small parts that can come off, so keep it away from children.
+
+I've put the dimensions, printing and assembly instructions for the flat version, and my notes on the hardware for the cube in [PROJECT.md](PROJECT.md).
