@@ -1,0 +1,8 @@
+# Generated model outputs. Match any case at any depth.
+*.[sS][tT][lL]
+*.[sS][tT][eE][pP]
+
+# Local tooling and ticket tracking.
+.tickets/
+__pycache__/
+*.py[cod]
