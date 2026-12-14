@@ -1,6 +1,9 @@
 # Generated model outputs. Match any case at any depth.
 *.[sS][tT][lL]
 *.[sS][tT][eE][pP]
+*.[gG][lL][bB]
+*.3mf
+upright/
 
 # Local tooling and ticket tracking.
 .tickets/

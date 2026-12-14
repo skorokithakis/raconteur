@@ -1,0 +1,940 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["cadquery==2.7.0", "trimesh==5.2.5", "scipy"]
+# ///
+"""Nominal enclosure for the upright Raconteur R-01.
+
+The enclosure prints as four solids:
+
+* the plan-view U shell, open at the front, with the left, rear and right
+  walls, all four rounded vertical corners and short front returns;
+* the flat front panel, which runs from the lid to the floor and carries the
+  full grille, the labels, the MX cutouts and the speaker pilot bosses;
+* the flat top plate with the flush reader marks, the puck seat, the encoder
+  and the hidden LED channel;
+* the flat bottom plate with the locating recess for the battery holder.
+
+Four M3 through bolts enter from below, pass through clearance channels in
+the U shell's corner posts and thread into inserts in the top plate. Four
+recessed M3 screws hold the front panel to the U shell's front returns.
+
+All dimensions are nominal design values approved for this model. Nothing
+here has been printed, measured, or fit-tested. The fasteners are represented
+by their holes only: the model has no inserted hardware, wiring, or board
+mounts. The speaker is a physical part, not a printed one; the front panel
+only provides its full 77 mm perforated field, the 60 mm square pilot bosses
+and the 35 mm clear depth.
+
+The lid has no broad reader recess. Its only deep top-face depression is the
+32 mm puck seat; the reader marks and the encoder land are shallow engraving.
+If the lid is printed top face down, the puck seat needs local support or
+bridging; the PN532 and LED pockets then open upwards. Printing it top face
+up instead needs support under those underside pockets. The U shell's local
+front returns may also need support depending on the final print orientation.
+
+The LED master ring is the strip backing path. The channel runs one strip
+width inward for the lit face and is open to the underside, so the strip may
+stand proud of the top plate and the divider insert can pick it up from
+below.
+
+Assembly coordinates put the front at -Y, the bottom at Z = 0, and the origin
+at the centre of the footprint. Lengths are millimetres.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Literal
+
+import cadquery as cq
+import trimesh
+from cadquery import Vector
+
+# The 77 mm speaker is about 52% of the body width. Reaching 60% would put the
+# body near 128 mm, which cannot hold the 77 mm holder and the 55 mm ESP32
+# side by side inside the walls, so the width stops here.
+WIDTH = 148.0
+HEIGHT = 130.0
+DEPTH = 124.0
+CORNER_RADIUS = 5.0
+WALL = 3.0
+
+TOP_THICKNESS = 8.0
+BOTTOM_THICKNESS = 4.0
+FRONT_THICKNESS = 3.0
+FRONT_CLEARANCE = 0.25
+
+INSERT_HOLE_DIAMETER = 4.2
+INSERT_DEPTH = 6.0
+SCREW_HOLE_DIAMETER = 3.4
+SCREW_HEAD_DIAMETER = 6.2
+SCREW_HEAD_DEPTH = 1.8
+ENGRAVE_DEPTH = 0.8
+
+SHELL_BOTTOM = BOTTOM_THICKNESS
+SHELL_TOP = HEIGHT - TOP_THICKNESS
+SHELL_HEIGHT = SHELL_TOP - SHELL_BOTTOM
+FRONT_OPENING_HALF_WIDTH = WIDTH / 2 - CORNER_RADIUS
+FRONT_PANEL_WIDTH = 2 * FRONT_OPENING_HALF_WIDTH - 2 * FRONT_CLEARANCE
+FRONT_PANEL_BOTTOM = SHELL_BOTTOM + FRONT_CLEARANCE
+FRONT_PANEL_TOP = SHELL_TOP - FRONT_CLEARANCE
+FRONT_PANEL_HEIGHT = FRONT_PANEL_TOP - FRONT_PANEL_BOTTOM
+
+GRILLE_XZ = (-20.0, 66.0)
+GRILLE_DIAMETER = 77.0
+GRILLE_HOLE_DIAMETER = 1.5
+GRILLE_HOLE_PITCH = 2.5
+GRILLE_HOLE_FIELD_RADIUS = GRILLE_DIAMETER / 2
+
+SPEAKER_FRAME_SIZE = 80.0
+SPEAKER_FRAME_HOLE_DIAMETER = 4.0
+SPEAKER_SOFT_DIAMETER = 77.0
+SPEAKER_SOFT_RADIUS = SPEAKER_SOFT_DIAMETER / 2
+SPEAKER_HOLE_SQUARE = 60.0
+SPEAKER_PILOT_BOSS_DIAMETER = 7.0
+SPEAKER_PILOT_DIAMETER = 2.5
+SPEAKER_PILOT_DEPTH = 6.0
+SPEAKER_BOSS_HEIGHT = 5.0
+SPEAKER_RESERVE_DEPTH = 35.0
+
+READER_XY = (-26.5, -15.0)
+READER_MARK_RADIUS = 28.0
+READER_MARK_DEPTH = 0.5
+PUCK_DIAMETER = 32.0
+PUCK_CLEARANCE = 0.35
+PUCK_SEAT_DEPTH = 1.0
+PN532_WIDTH = 42.7
+PN532_DEPTH = 40.4
+PN532_POCKET_DEPTH = 4.0
+
+ENCODER_XY = (38.0, 25.0)
+ENCODER_HOLE_DIAMETER = 7.2
+# A Ø15 mm land is engraved as a flat seat for the M7 nut, and the underside
+# relief leaves a 4 mm thick land (3.6 mm under the seat) for the bushing and
+# nut. The nut stands on the top and is covered by the dial.
+ENCODER_LAND_DIAMETER = 15.0
+ENCODER_LAND_DEPTH = 0.4
+ENCODER_PANEL_LAND_DIAMETER = 20.0
+ENCODER_PANEL_LAND_DEPTH = 4.0
+LED_STRIP_PITCH = 1000.0 / 60.0
+LED_STRIP_WIDTH = 8.0
+LED_COUNT = 8
+# The master ring is the strip backing path; eight LEDs at 60 per metre fit
+# its circumference. The channel extends one strip width inward from it.
+LED_MASTER_RING_DIAMETER = LED_COUNT * LED_STRIP_PITCH / math.pi
+LED_CHANNEL_OUTER_DIAMETER = LED_MASTER_RING_DIAMETER
+LED_CHANNEL_INNER_DIAMETER = LED_MASTER_RING_DIAMETER - 2 * LED_STRIP_WIDTH
+LED_FACE_THICKNESS = 0.4
+
+BUTTON_X = 41.0
+BUTTON_Z = (38.0, 66.0, 94.0)
+
+FRONT_SCREW_X = 56.0
+FRONT_SCREW_Z = (FRONT_PANEL_BOTTOM + 14.0, 112.0)
+FRONT_TAB_INNER_X = 50.0
+FRONT_TAB_DEPTH = 8.0
+FRONT_TAB_Z = ((SHELL_BOTTOM, SHELL_BOTTOM + 20.0), (SHELL_TOP - 14.0, SHELL_TOP))
+
+CHANNEL_X = 69.5
+CHANNEL_Y = (-45.0, 47.0)
+CHANNEL_DIAMETER = 3.6
+POST_INNER_X = 66.0
+POST_Y = ((-50.0, -40.0), (39.0, 59.0))
+
+HOLDER_WIDTH = 77.0
+HOLDER_DEPTH = 41.0
+HOLDER_POCKET_DEPTH = 1.0
+HOLDER_POCKET_CENTER_X = -31.5
+HOLDER_POCKET_FRONT = -15.0
+ESP32_WIDTH = 55.0
+COMPONENT_GAP = 6.0
+
+USB_C_CENTER_X = 25.0
+USB_C_CENTER_Z = 20.0
+USB_C_WIDTH = 9.0
+USB_C_HEIGHT = 3.2
+CHARGE_LIGHT_X = -20.0
+CHARGE_LIGHT_Z = 20.0
+CHARGE_LIGHT_DIAMETER = 3.2
+
+FRONT_Y = -DEPTH / 2
+
+
+def block(
+    x0: float, x1: float, y0: float, y1: float, z0: float, z1: float
+) -> cq.Workplane:
+    """Axis-aligned solid between two corners, in any corner order."""
+    xa, xb = sorted((x0, x1))
+    ya, yb = sorted((y0, y1))
+    za, zb = sorted((z0, z1))
+    return (
+        cq.Workplane("XY")
+        .box(xb - xa, yb - ya, zb - za)
+        .translate(((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2))
+    )
+
+
+def cylinder_z(radius: float, z0: float, z1: float, x: float, y: float) -> cq.Workplane:
+    return cq.Workplane(
+        obj=cq.Solid.makeCylinder(
+            radius, abs(z1 - z0), Vector(x, y, min(z0, z1)), Vector(0, 0, 1)
+        )
+    )
+
+
+def cylinder_y(radius: float, y0: float, y1: float, x: float, z: float) -> cq.Workplane:
+    return cq.Workplane(
+        obj=cq.Solid.makeCylinder(
+            radius, abs(y1 - y0), Vector(x, min(y0, y1), z), Vector(0, 1, 0)
+        )
+    )
+
+
+def vertical_rounded_box(
+    width: float, depth: float, z0: float, z1: float, radius: float
+) -> cq.Workplane:
+    return (
+        cq.Workplane("XY")
+        .box(width, depth, z1 - z0, centered=(True, True, False))
+        .edges("|Z")
+        .fillet(radius)
+        .translate((0, 0, z0))
+    )
+
+
+def u_shell() -> cq.Workplane:
+    outer = vertical_rounded_box(WIDTH, DEPTH, SHELL_BOTTOM, SHELL_TOP, CORNER_RADIUS)
+    inner = vertical_rounded_box(
+        WIDTH - 2 * WALL,
+        DEPTH - 2 * WALL,
+        SHELL_BOTTOM,
+        SHELL_TOP,
+        CORNER_RADIUS - WALL,
+    )
+    front_opening = block(
+        -FRONT_OPENING_HALF_WIDTH,
+        FRONT_OPENING_HALF_WIDTH,
+        FRONT_Y - 1.0,
+        FRONT_Y + FRONT_THICKNESS,
+        SHELL_BOTTOM,
+        SHELL_TOP,
+    )
+    body = outer.cut(inner).cut(front_opening)
+
+    # Short front returns give the four front screws a threaded face without
+    # entering the 80 mm speaker frame that lives between them.
+    for side in (-1.0, 1.0):
+        for z0, z1 in FRONT_TAB_Z:
+            body = body.union(
+                block(
+                    side * (WIDTH / 2 - WALL),
+                    side * FRONT_TAB_INNER_X,
+                    FRONT_Y + FRONT_THICKNESS,
+                    FRONT_Y + FRONT_THICKNESS + FRONT_TAB_DEPTH,
+                    z0,
+                    z1,
+                )
+            )
+
+    # The corner posts carry the four through bolts from the floor to the lid.
+    for side in (-1.0, 1.0):
+        for index, (y0, y1) in enumerate(POST_Y):
+            body = body.union(
+                block(
+                    side * (WIDTH / 2),
+                    side * POST_INNER_X,
+                    y0,
+                    y1,
+                    SHELL_BOTTOM,
+                    SHELL_TOP,
+                )
+            )
+            body = body.cut(
+                cylinder_z(
+                    CHANNEL_DIAMETER / 2,
+                    SHELL_BOTTOM - 1.0,
+                    SHELL_TOP + 1.0,
+                    side * CHANNEL_X,
+                    CHANNEL_Y[index],
+                )
+            )
+
+    body = cut_rear_connectors(body)
+    for x in (FRONT_SCREW_X, -FRONT_SCREW_X):
+        for z in FRONT_SCREW_Z:
+            body = body.cut(
+                cylinder_y(
+                    INSERT_HOLE_DIAMETER / 2,
+                    FRONT_Y + FRONT_THICKNESS,
+                    FRONT_Y + FRONT_THICKNESS + INSERT_DEPTH,
+                    x,
+                    z,
+                )
+            )
+    return body
+
+
+def cut_rear_connectors(body: cq.Workplane) -> cq.Workplane:
+    rear_y = DEPTH / 2
+    usb = block(
+        USB_C_CENTER_X - USB_C_WIDTH / 2,
+        USB_C_CENTER_X + USB_C_WIDTH / 2,
+        rear_y - WALL - 1.0,
+        rear_y + 1.0,
+        USB_C_CENTER_Z - USB_C_HEIGHT / 2,
+        USB_C_CENTER_Z + USB_C_HEIGHT / 2,
+    )
+    body = body.cut(usb.edges("|Y").fillet(1.5))
+    body = body.cut(
+        cylinder_y(
+            CHARGE_LIGHT_DIAMETER / 2,
+            rear_y - WALL - 1.0,
+            rear_y + 1.0,
+            CHARGE_LIGHT_X,
+            CHARGE_LIGHT_Z,
+        )
+    )
+    body = body.cut(
+        cylinder_y(
+            CHARGE_LIGHT_DIAMETER / 2 + 1.2,
+            rear_y - WALL,
+            rear_y - WALL + 1.2,
+            CHARGE_LIGHT_X,
+            CHARGE_LIGHT_Z,
+        )
+    )
+    return body
+
+
+def front_panel() -> cq.Workplane:
+    body = block(
+        -FRONT_PANEL_WIDTH / 2,
+        FRONT_PANEL_WIDTH / 2,
+        FRONT_Y,
+        FRONT_Y + FRONT_THICKNESS,
+        FRONT_PANEL_BOTTOM,
+        FRONT_PANEL_TOP,
+    )
+    body = add_grille(body)
+    body = add_buttons(body)
+    body = add_front_screws(body)
+    body = add_speaker_pilots(body)
+    body = engrave(body, "Raconteur", 5.5, -50.0, 15.0, "left")
+    body = engrave(body, "R-01", 4.0, 50.0, 15.0, "right")
+    return body
+
+
+def add_grille(body: cq.Workplane) -> cq.Workplane:
+    span = int(GRILLE_HOLE_FIELD_RADIUS / GRILLE_HOLE_PITCH)
+    points = [
+        (i * GRILLE_HOLE_PITCH, j * GRILLE_HOLE_PITCH)
+        for i in range(-span, span + 1)
+        for j in range(-span, span + 1)
+        if math.hypot(i * GRILLE_HOLE_PITCH, j * GRILLE_HOLE_PITCH)
+        <= GRILLE_HOLE_FIELD_RADIUS - GRILLE_HOLE_DIAMETER / 2
+    ]
+    grille = (
+        cq.Workplane(
+            "XZ",
+            origin=(GRILLE_XZ[0], FRONT_Y + FRONT_THICKNESS, GRILLE_XZ[1]),
+        )
+        .pushPoints(points)
+        .circle(GRILLE_HOLE_DIAMETER / 2)
+        .extrude(FRONT_THICKNESS + 0.2)
+    )
+    return body.cut(grille)
+
+
+def add_buttons(body: cq.Workplane) -> cq.Workplane:
+    for z in BUTTON_Z:
+        body = body.cut(mx_cutout(BUTTON_X, z))
+        # The MX clips need a 1.5 mm plate, so the 3 mm panel is thinned from
+        # the inside around each opening.
+        body = body.cut(
+            block(
+                BUTTON_X - 10.0,
+                BUTTON_X + 10.0,
+                FRONT_Y + FRONT_THICKNESS,
+                FRONT_Y + FRONT_THICKNESS - 1.5,
+                z - 10.0,
+                z + 10.0,
+            )
+        )
+    return body
+
+
+def mx_cutout(x: float, z: float) -> cq.Workplane:
+    """Fourteen millimetre MX plate opening with both clip notches."""
+    opening = block(
+        x - 7.0,
+        x + 7.0,
+        FRONT_Y - 1.0,
+        FRONT_Y + FRONT_THICKNESS + 1.0,
+        z - 7.0,
+        z + 7.0,
+    )
+    for direction in (-1.0, 1.0):
+        opening = opening.union(
+            block(
+                x - 1.7,
+                x + 1.7,
+                FRONT_Y - 1.0,
+                FRONT_Y + FRONT_THICKNESS + 1.0,
+                z + direction * 7.0,
+                z + direction * 8.2,
+            )
+        )
+    return opening
+
+
+def add_front_screws(body: cq.Workplane) -> cq.Workplane:
+    for x in (FRONT_SCREW_X, -FRONT_SCREW_X):
+        for z in FRONT_SCREW_Z:
+            body = body.cut(
+                cylinder_y(
+                    SCREW_HEAD_DIAMETER / 2,
+                    FRONT_Y,
+                    FRONT_Y + SCREW_HEAD_DEPTH,
+                    x,
+                    z,
+                )
+            )
+            body = body.cut(
+                cylinder_y(
+                    SCREW_HOLE_DIAMETER / 2,
+                    FRONT_Y,
+                    FRONT_Y + FRONT_THICKNESS,
+                    x,
+                    z,
+                )
+            )
+    return body
+
+
+def add_speaker_pilots(body: cq.Workplane) -> cq.Workplane:
+    # The frame seats on these shoulders so its moving surround clears the grille.
+    half = SPEAKER_HOLE_SQUARE / 2
+    boss_y0 = FRONT_Y + FRONT_THICKNESS
+    boss_y1 = boss_y0 + SPEAKER_BOSS_HEIGHT
+    for dx in (-half, half):
+        for dz in (-half, half):
+            x = GRILLE_XZ[0] + dx
+            z = GRILLE_XZ[1] + dz
+            body = body.union(
+                cylinder_y(
+                    SPEAKER_PILOT_BOSS_DIAMETER / 2,
+                    boss_y0,
+                    boss_y1,
+                    x,
+                    z,
+                )
+            )
+            body = body.cut(
+                cylinder_y(
+                    SPEAKER_PILOT_DIAMETER / 2,
+                    boss_y1,
+                    boss_y1 - SPEAKER_PILOT_DEPTH,
+                    x,
+                    z,
+                )
+            )
+    return body
+
+
+def engrave(
+    body: cq.Workplane,
+    text: str,
+    size: float,
+    x: float,
+    z: float,
+    align: Literal["left", "right"],
+) -> cq.Workplane:
+    cutting = cq.Workplane("XZ", origin=(x, FRONT_Y + ENGRAVE_DEPTH, z)).text(
+        text,
+        size,
+        ENGRAVE_DEPTH,
+        font="DejaVu Sans",
+        kind="bold",
+        halign=align,
+        valign="center",
+    )
+    return body.cut(cutting)
+
+
+def top_plate() -> cq.Workplane:
+    body = vertical_rounded_box(WIDTH, DEPTH, SHELL_TOP, HEIGHT, CORNER_RADIUS)
+    body = add_top_features(body)
+    for x in (CHANNEL_X, -CHANNEL_X):
+        for y in CHANNEL_Y:
+            body = body.cut(
+                cylinder_z(
+                    INSERT_HOLE_DIAMETER / 2,
+                    SHELL_TOP,
+                    SHELL_TOP + INSERT_DEPTH,
+                    x,
+                    y,
+                )
+            )
+    return body
+
+
+def add_top_features(body: cq.Workplane) -> cq.Workplane:
+    # The reader is flush. Only the 32 mm puck seat is sunk into the top; the
+    # marks are shallow engraving, so there is no broad unsupported recess.
+    body = body.cut(
+        cylinder_z(
+            PUCK_DIAMETER / 2 + PUCK_CLEARANCE,
+            HEIGHT - PUCK_SEAT_DEPTH,
+            HEIGHT + 1.0,
+            READER_XY[0],
+            READER_XY[1],
+        )
+    )
+    body = body.cut(reader_marks())
+
+    pn532 = block(
+        READER_XY[0] - PN532_WIDTH / 2,
+        READER_XY[0] + PN532_WIDTH / 2,
+        READER_XY[1] - PN532_DEPTH / 2,
+        READER_XY[1] + PN532_DEPTH / 2,
+        HEIGHT - TOP_THICKNESS,
+        HEIGHT - TOP_THICKNESS + PN532_POCKET_DEPTH,
+    )
+    # The module pocket is a reserve only. Three millimetres of top skin remain
+    # under the puck seat, which keeps the antenna close to the tag.
+    body = body.cut(pn532.edges("|Z").fillet(1.5))
+
+    body = body.cut(
+        cylinder_z(
+            ENCODER_HOLE_DIAMETER / 2,
+            HEIGHT - TOP_THICKNESS - 1.0,
+            HEIGHT + 1.0,
+            ENCODER_XY[0],
+            ENCODER_XY[1],
+        )
+    )
+    # The shallow Ø15 mm land is the flat seat for the M7 nut. The underside
+    # relief leaves a realistic 4 mm thread land and room for the encoder body.
+    body = body.cut(
+        cylinder_z(
+            ENCODER_LAND_DIAMETER / 2,
+            HEIGHT - ENCODER_LAND_DEPTH,
+            HEIGHT + 1.0,
+            ENCODER_XY[0],
+            ENCODER_XY[1],
+        )
+    )
+    body = body.cut(
+        cylinder_z(
+            ENCODER_PANEL_LAND_DIAMETER / 2,
+            HEIGHT - TOP_THICKNESS,
+            HEIGHT - TOP_THICKNESS + ENCODER_PANEL_LAND_DEPTH,
+            ENCODER_XY[0],
+            ENCODER_XY[1],
+        )
+    )
+    for x in divider_mounts():
+        body = body.cut(
+            cylinder_z(0.85, SHELL_TOP - 1, SHELL_TOP + 5, x, ENCODER_XY[1])
+        )
+    return body.cut(led_channel())
+
+
+def reader_marks() -> cq.Workplane:
+    marks = []
+    for index in range(36):
+        length = 3.4 if index % 9 == 0 else 2.2
+        mark = (
+            cq.Workplane("XY")
+            .box(0.6, length, READER_MARK_DEPTH)
+            .translate((0.0, READER_MARK_RADIUS, HEIGHT - READER_MARK_DEPTH / 2))
+            .rotate((0, 0, 0), (0, 0, 1), index * 10.0)
+            .translate((READER_XY[0], READER_XY[1], 0.0))
+        )
+        marks.append(mark.val())
+    return cq.Workplane(obj=cq.Compound.makeCompound(marks))
+
+
+def led_channel() -> cq.Workplane:
+    # The backing path is the master ring. The strip sits against its outer
+    # wall with the LEDs facing inward. The channel is open to the underside,
+    # so the 8 mm strip may project below the 8 mm top plate and the divider
+    # insert can pick it up.
+    channel = cylinder_z(
+        LED_CHANNEL_OUTER_DIAMETER / 2,
+        HEIGHT - TOP_THICKNESS,
+        HEIGHT - LED_FACE_THICKNESS,
+        ENCODER_XY[0],
+        ENCODER_XY[1],
+    )
+    return channel.cut(
+        cylinder_z(
+            LED_CHANNEL_INNER_DIAMETER / 2,
+            HEIGHT - TOP_THICKNESS - 1.0,
+            HEIGHT + 1.0,
+            ENCODER_XY[0],
+            ENCODER_XY[1],
+        )
+    )
+
+
+def bottom_plate() -> cq.Workplane:
+    body = vertical_rounded_box(WIDTH, DEPTH, 0.0, BOTTOM_THICKNESS, CORNER_RADIUS)
+    holder = block(
+        HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2,
+        HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2,
+        HOLDER_POCKET_FRONT,
+        HOLDER_POCKET_FRONT + HOLDER_DEPTH,
+        BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH,
+        BOTTOM_THICKNESS + 0.1,
+    )
+    body = body.cut(holder.edges("|Z").fillet(3.0))
+    for x in (CHANNEL_X, -CHANNEL_X):
+        for y in CHANNEL_Y:
+            body = body.cut(
+                cylinder_z(SCREW_HEAD_DIAMETER / 2, -1.0, SCREW_HEAD_DEPTH, x, y)
+            )
+            body = body.cut(
+                cylinder_z(SCREW_HOLE_DIAMETER / 2, -1.0, BOTTOM_THICKNESS + 0.1, x, y)
+            )
+    return body
+
+
+def divider_mounts() -> tuple[float, float]:
+    offset = LED_MASTER_RING_DIAMETER / 2 + 4
+    return ENCODER_XY[0] - offset, ENCODER_XY[0] + offset
+
+
+def divider() -> cq.Workplane:
+    # A lip under the encoder island takes the push load off the thin skin.
+    inner = LED_CHANNEL_INNER_DIAMETER / 2
+    outer = LED_MASTER_RING_DIAMETER / 2
+    roof = HEIGHT - LED_FACE_THICKNESS
+    floor = roof - LED_STRIP_WIDTH - 0.6
+    base = floor - 2
+    part = cylinder_z(outer + 1, base, floor, 0, 0)
+    part = part.union(cylinder_z(inner - 0.2, floor, SHELL_TOP, 0, 0))
+    part = part.cut(cylinder_z(11, base - 1, SHELL_TOP + 1, 0, 0))
+    for index in range(LED_COUNT):
+        rib = block(inner + 0.25, outer - 0.9, -0.6, 0.6, floor, roof)
+        part = part.union(rib.rotate((0, 0, 0), (0, 0, 1), 360 * index / LED_COUNT))
+    # The strip ends meet at the back. Leads leave through the backing plate.
+    part = part.cut(block(-3, 3, outer - 3, outer + 2, base - 1, floor + 0.1))
+    part = part.translate((*ENCODER_XY, 0))
+    for x in divider_mounts():
+        side = 1 if x > ENCODER_XY[0] else -1
+        y = ENCODER_XY[1]
+        part = part.union(block(x - side * 6, x + side * 3, y - 3, y + 3, base, floor))
+        part = part.union(cylinder_z(3, floor, SHELL_TOP, x, y))
+        part = part.cut(cylinder_z(1.15, base - 1, SHELL_TOP + 1, x, y))
+    return part
+
+
+def dial() -> cq.Workplane:
+    # Leave travel below the skirt and keep the nut clear of the D socket.
+    part = cq.Workplane().circle(15).extrude(17).edges(">Z").chamfer(0.6)
+    points = [
+        (15.2 * math.cos(i * math.pi / 20), 15.2 * math.sin(i * math.pi / 20))
+        for i in range(40)
+    ]
+    part = part.cut(
+        cq.Workplane().pushPoints(points).circle(0.9).extrude(18, combine=False)
+    )
+    socket = cylinder_z(3.1, 0, 15, 0, 0).intersect(block(-4, 4, -4, 1.6, 0, 16))
+    part = part.cut(socket).cut(cylinder_z(7.5, -1, 3, 0, 0))
+    return part.translate((*ENCODER_XY, HEIGHT + 2))
+
+
+def keycap(direction: int) -> cq.Workplane:
+    # Model normal to the key face before rotating the stem towards the switch.
+    part = vertical_rounded_box(23, 23, 5, 12, 2).edges(">Z").chamfer(1)
+    part = part.cut(vertical_rounded_box(20, 20, 4, 10, 1))
+    part = part.union(cylinder_z(2.85, 5, 10, 0, 0))
+    for width, depth in ((4.2, 1.35), (1.35, 4.2)):
+        part = part.cut(block(-width / 2, width / 2, -depth / 2, depth / 2, 4, 9.5))
+    for x in [-3] if direction == 0 else [-2.6, 2.6]:
+        half = 2 * (direction or 1)
+        symbol = (
+            cq.Workplane(origin=(0, 0, 11.4))
+            .polyline([(x - half, -3), (x - half, 3), (x + half, 0)])
+            .close()
+            .extrude(1)
+        )
+        part = part.cut(symbol)
+    if direction == 0:
+        for x in (0.5, 3.5):
+            part = part.cut(block(x, x + 1.5, -3, 3, 11.4, 13))
+    return part.rotate((0, 0, 0), (1, 0, 0), 90).translate(
+        (BUTTON_X, FRONT_Y, BUTTON_Z[1 - direction])
+    )
+
+
+def puck() -> cq.Workplane:
+    bottom = HEIGHT - PUCK_SEAT_DEPTH
+    part = cylinder_z(PUCK_DIAMETER / 2, bottom, bottom + 3.6, *READER_XY)
+    return (
+        part.edges(">Z")
+        .chamfer(0.5)
+        .cut(cylinder_z(13, bottom - 1, bottom + 0.9, *READER_XY))
+    )
+
+
+def build() -> dict[str, cq.Workplane]:
+    return {
+        "U_shell": u_shell(),
+        "front_panel": front_panel(),
+        "top_plate": top_plate(),
+        "bottom_plate": bottom_plate(),
+        "divider": divider(),
+        "dial": dial(),
+        "previous": keycap(-1),
+        "play": keycap(0),
+        "next": keycap(1),
+        "puck": puck(),
+    }
+
+
+def validate(parts: dict[str, cq.Workplane]) -> None:
+    for name, part in parts.items():
+        shape = part.val()
+        assert shape.isValid(), f"{name} is not a valid solid"
+        assert len(shape.Solids()) == 1, f"{name} is not a single solid"
+        assert shape.Volume() > 0.0, f"{name} has no volume"
+
+    names = list(parts)
+    for index, first in enumerate(names):
+        for second in names[index + 1 :]:
+            overlap = parts[first].intersect(parts[second]).val().Volume()
+            assert overlap < 0.01, f"{first} and {second} overlap by {overlap:.3f} mm³"
+
+    reader_skin = TOP_THICKNESS - PUCK_SEAT_DEPTH - PN532_POCKET_DEPTH
+    assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
+    assert TOP_THICKNESS - ENCODER_PANEL_LAND_DEPTH - ENCODER_LAND_DEPTH >= 3.0, (
+        "the encoder thread land is too shallow"
+    )
+    assert ENCODER_PANEL_LAND_DIAMETER / 2 + 2.0 < LED_CHANNEL_INNER_DIAMETER / 2, (
+        "the encoder relief crowds the LED channel"
+    )
+    assert LED_CHANNEL_INNER_DIAMETER / 2 - ENCODER_LAND_DIAMETER / 2 >= 4.0, (
+        "the LED channel crowds the encoder land"
+    )
+    assert (
+        FRONT_Y + FRONT_THICKNESS + SPEAKER_BOSS_HEIGHT + SPEAKER_RESERVE_DEPTH
+        <= HOLDER_POCKET_FRONT
+    ), "the holder pocket enters the speaker reserve"
+    assert WIDTH - 2 * WALL >= HOLDER_WIDTH + ESP32_WIDTH + COMPONENT_GAP, (
+        "the holder and ESP32 do not fit side by side"
+    )
+    assert FRONT_PANEL_WIDTH < 2 * FRONT_OPENING_HALF_WIDTH, "front panel is too wide"
+    assert FRONT_PANEL_HEIGHT < SHELL_HEIGHT, "front panel is too tall"
+    assert SPEAKER_FRAME_SIZE < FRONT_PANEL_WIDTH, "speaker frame overhangs the front"
+    assert SPEAKER_FRAME_SIZE < SHELL_HEIGHT, "speaker frame is taller than the shell"
+
+    half = SPEAKER_HOLE_SQUARE / 2
+    boss_radius = SPEAKER_PILOT_BOSS_DIAMETER / 2
+    for dx in (-half, half):
+        for dz in (-half, half):
+            radial = math.hypot(dx, dz)
+            assert radial - boss_radius >= SPEAKER_SOFT_RADIUS, (
+                "a speaker pilot boss enters the 77 mm moving area"
+            )
+
+    frame_half = SPEAKER_FRAME_SIZE / 2
+    frame_bottom = GRILLE_XZ[1] - frame_half
+    frame_top = GRILLE_XZ[1] + frame_half
+    for z0, z1 in FRONT_TAB_Z:
+        assert z1 <= frame_bottom or z0 >= frame_top, (
+            "a front return collides with the speaker frame"
+        )
+    assert abs(GRILLE_XZ[0]) + frame_half < POST_INNER_X
+    assert (
+        GRILLE_XZ[0] - GRILLE_HOLE_FIELD_RADIUS > -FRONT_PANEL_WIDTH / 2
+        and GRILLE_XZ[0] + GRILLE_HOLE_FIELD_RADIUS < FRONT_PANEL_WIDTH / 2
+    ), "the grille field overhangs the front panel"
+    assert (
+        GRILLE_XZ[0] - frame_half > -FRONT_PANEL_WIDTH / 2
+        and GRILLE_XZ[0] + frame_half < FRONT_PANEL_WIDTH / 2
+    ), "the speaker frame overhangs the front panel"
+    assert (
+        GRILLE_XZ[1] - frame_half > FRONT_PANEL_BOTTOM
+        and GRILLE_XZ[1] + frame_half < FRONT_PANEL_TOP
+    ), "the speaker frame overhangs the front panel"
+    assert (
+        SPEAKER_PILOT_DIAMETER
+        < SPEAKER_FRAME_HOLE_DIAMETER
+        < SPEAKER_PILOT_BOSS_DIAMETER
+    )
+    assert SPEAKER_PILOT_DEPTH <= SPEAKER_BOSS_HEIGHT + FRONT_THICKNESS - 1.0, (
+        "the speaker pilot is too deep for the panel and boss"
+    )
+    for z in FRONT_SCREW_Z:
+        assert any(
+            z0 + INSERT_HOLE_DIAMETER / 2 <= z <= z1 - INSERT_HOLE_DIAMETER / 2
+            for z0, z1 in FRONT_TAB_Z
+        ), "a front screw misses its return"
+        assert (
+            FRONT_PANEL_BOTTOM + SCREW_HEAD_DIAMETER / 2
+            <= z
+            <= FRONT_PANEL_TOP - SCREW_HEAD_DIAMETER / 2
+        ), "a front screw head crosses the front panel edge"
+    assert FRONT_TAB_INNER_X + SCREW_HEAD_DIAMETER / 2 < FRONT_SCREW_X, (
+        "a front screw head misses its return"
+    )
+    assert FRONT_SCREW_X + SCREW_HEAD_DIAMETER / 2 < FRONT_PANEL_WIDTH / 2, (
+        "a front screw head crosses the front panel edge"
+    )
+    assert FRONT_TAB_INNER_X + INSERT_HOLE_DIAMETER / 2 < FRONT_SCREW_X, (
+        "a front screw insert breaks the return edge"
+    )
+    assert FRONT_SCREW_X + INSERT_HOLE_DIAMETER / 2 < WIDTH / 2 - WALL, (
+        "a front screw insert breaks the return edge"
+    )
+    for index, (y0, y1) in enumerate(POST_Y):
+        assert (
+            y0 + CHANNEL_DIAMETER / 2 < CHANNEL_Y[index] < y1 - CHANNEL_DIAMETER / 2
+        ), "a through bolt channel breaks its corner post"
+    assert CHANNEL_X - CHANNEL_DIAMETER / 2 > POST_INNER_X, (
+        "a through bolt channel breaks its corner post"
+    )
+    assert CHANNEL_X + CHANNEL_DIAMETER / 2 < WIDTH / 2, (
+        "a through bolt channel breaks the side wall"
+    )
+    for dx in (-half, half):
+        for dz in (-half, half):
+            px = GRILLE_XZ[0] + dx
+            pz = GRILLE_XZ[1] + dz
+            assert (
+                abs(px) + boss_radius < FRONT_PANEL_WIDTH / 2
+                and FRONT_PANEL_BOTTOM + boss_radius
+                < pz
+                < FRONT_PANEL_TOP - boss_radius
+            ), "a speaker pilot boss overhangs the front panel"
+    for x in (CHANNEL_X, -CHANNEL_X):
+        for y in CHANNEL_Y:
+            assert abs(x) + SCREW_HEAD_DIAMETER / 2 < WIDTH / 2, (
+                "a through bolt counterbore breaks the plate edge"
+            )
+            assert abs(y) + SCREW_HEAD_DIAMETER / 2 < DEPTH / 2, (
+                "a through bolt counterbore breaks the plate edge"
+            )
+            for corner_x in (-(WIDTH / 2 - CORNER_RADIUS), WIDTH / 2 - CORNER_RADIUS):
+                for corner_y in (
+                    -(DEPTH / 2 - CORNER_RADIUS),
+                    DEPTH / 2 - CORNER_RADIUS,
+                ):
+                    assert (
+                        math.hypot(x - corner_x, y - corner_y)
+                        > CORNER_RADIUS + SCREW_HEAD_DIAMETER / 2
+                    ), "a through bolt counterbore breaks the rounded corner"
+    for dx in (-half, half):
+        for dz in (-half, half):
+            px = GRILLE_XZ[0] + dx
+            pz = GRILLE_XZ[1] + dz
+            for sx in (FRONT_SCREW_X, -FRONT_SCREW_X):
+                for sz in FRONT_SCREW_Z:
+                    assert (
+                        math.hypot(px - sx, pz - sz)
+                        > (SCREW_HEAD_DIAMETER + SPEAKER_PILOT_BOSS_DIAMETER) / 2
+                    ), "a speaker pilot boss and a front screw collide"
+    assert ENCODER_LAND_DIAMETER / 2 + 4.0 < LED_CHANNEL_INNER_DIAMETER / 2, (
+        "the encoder land crowds the LED channel"
+    )
+    assert LED_STRIP_WIDTH > TOP_THICKNESS - LED_FACE_THICKNESS, (
+        "the strip should stand proud of the top plate for the divider"
+    )
+    for x in (FRONT_SCREW_X, -FRONT_SCREW_X):
+        for z in FRONT_SCREW_Z:
+            assert (
+                math.hypot(x - GRILLE_XZ[0], z - GRILLE_XZ[1]) - SCREW_HOLE_DIAMETER / 2
+                > SPEAKER_SOFT_RADIUS
+            ), "a front screw enters the 77 mm moving area"
+
+    for name in ("previous", "play", "next"):
+        pressed = parts[name].translate((0, 4, 0))
+        assert pressed.val().BoundingBox().ymax < FRONT_Y, name
+    assert parts["dial"].val().BoundingBox().zmin - HEIGHT >= 1.5
+
+
+def export(parts: dict[str, cq.Workplane]) -> None:
+    directory = Path(__file__).parent / "upright"
+    directory.mkdir(exist_ok=True)
+    assembly = cq.Assembly(name="Raconteur")
+    scene = trimesh.Scene()
+    graphite = (41, 41, 41)
+    orange = (255, 92, 0)
+    colors = {
+        "divider": graphite,
+        "bottom_plate": graphite,
+        "previous": graphite,
+        "next": graphite,
+        "play": orange,
+        "dial": orange,
+        "puck": (244, 241, 232),
+    }
+    # The key faces and front point towards -Y. The sockets open away from the bed.
+    rotations = {
+        "front_panel": 90,
+        "previous": 90,
+        "play": 90,
+        "next": 90,
+        "top_plate": 180,
+        "puck": 180,
+        "dial": 180,
+    }
+    for name, part in parts.items():
+        shape = part.val()
+        color = colors.get(name, (223, 221, 213))
+        assembly.add(
+            shape, name=name, color=cq.Color(*(channel / 255 for channel in color))
+        )
+        vertices, faces = shape.tessellate(0.01, 0.14)
+        mesh = trimesh.Trimesh(
+            [point.toTuple() for point in vertices], faces, validate=True
+        )
+        assert mesh.is_volume and mesh.body_count == 1, name
+        assert math.isclose(mesh.volume, shape.Volume(), rel_tol=0.005), name
+        # glTF uses metres with Y up. Keep the assembled origin for every part.
+        preview = mesh.copy()
+        preview.apply_transform(
+            trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0])
+        )
+        preview.apply_scale(0.001)
+        preview.unmerge_vertices()
+        preview.visual.face_colors = (*color, 255)
+        scene.add_geometry(preview, geom_name=name, node_name=name)
+        angle = math.radians(rotations.get(name, 0))
+        mesh.apply_transform(trimesh.transformations.rotation_matrix(angle, [1, 0, 0]))
+        mesh.apply_translation(
+            [-mesh.bounds[:, 0].mean(), -mesh.bounds[:, 1].mean(), -mesh.bounds[0, 2]]
+        )
+        path = directory / f"{name}.stl"
+        mesh.export(path)
+        printed = trimesh.load_mesh(path)
+        assert printed.is_volume and printed.body_count == 1, name
+        assert abs(printed.bounds[0, 2]) < 0.001, name
+    assembly.export(str(directory / "Raconteur.step"))
+    preview_path = directory / "Raconteur.glb"
+    scene.export(preview_path)
+    loaded = trimesh.load_scene(preview_path)
+    assert set(loaded.geometry) == set(parts)
+    assert math.isclose(loaded.extents[0] * 1000, WIDTH, abs_tol=0.01)
+
+
+def main() -> None:
+    parts = build()
+    validate(parts)
+    for name, part in parts.items():
+        bounds = part.val().BoundingBox()
+        print(
+            f"{name}: volume {part.val().Volume():.0f} mm³, "
+            f"bounds {bounds.xlen:.1f} x {bounds.ylen:.1f} x {bounds.zlen:.1f} mm",
+            flush=True,
+        )
+    export(parts)
+    print(f"{len(parts)} valid solids, no unintended overlaps. Exports in upright/.")
+
+
+if __name__ == "__main__":
+    main()

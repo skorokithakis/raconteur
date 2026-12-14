@@ -1,26 +1,35 @@
 # Raconteur R-01 project notes
 
-Raconteur is a contactless desktop music player concept. A PN532 reader would read a tag's ID, and controller firmware would map that ID to an audio track for a speaker. This repository ships the CadQuery source for the earlier horizontal deck; running `model.py` locally produces that deck's STEP and STL. It does not contain a working player, and the current upright cube design has not been modelled.
+Raconteur is a contactless desktop music player concept. A PN532 reader would read a tag's ID, and controller firmware would map that ID to a track on an internal microSD card. The plan is to upload and manage audio over WiFi. Neither prototype has working electronics or firmware.
 
-## Current design direction: upright cube
+## Upright enclosure
 
-The current design direction is an upright cube. The existing render [`concepts/fox-alternative.png`](concepts/fox-alternative.png) is an early cube concept. The fox figure in that render is not part of the current design, and the cube is not a built device.
+Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and ten individual STL files to `upright/`. Open the GLB to rotate the assembly. It shows the ring switched off. The switches, fasteners and electronics are omitted.
 
-The plan for the cube is:
+The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
 
-- A circular reader on top.
-- An oversized orange EC11 push dial.
-- A circular speaker grille on the front.
-- Three vertical buttons.
-- Five diffused NeoPixel bars on one strip, with the bar spacing pending measurement.
-- A rear USB-C connector and charging light.
-- A screw-fastened bottom service panel.
+### Printing and trial assembly
 
-The cube has no CAD, STEP, STL, dimensions, fit validation, wiring, or electronics. Everything above is a plan. Do not apply the horizontal deck's dimensions or print instructions to the cube.
+Use the individual meshes at 100%. They're oriented for printing. Check each layer in the slicer, particularly the upper front tabs on the upright shell and the 32.7 mm recess on the face-down lid. These may need local supports. The top has only 0.4 mm of plastic over the light channel. For two layers, use 0.2 mm for both the first and second layers.
 
-## Current model: horizontal deck
+1. Print the U-shaped shell upright. It carries the back, sides and all four rounded corners. Check the rear USB-C opening and charging light against the actual charger before mounting anything.
+2. Print the full-height front face down. The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Check its depth including the magnet against the **35 mm placeholder**. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
+3. Trial-fit three MX switches in the 14 mm openings. The local plate thickness is 1.5 mm. The printed caps have cross sockets. Check full travel and retention on the actual switches.
+4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Check the encoder bushing, nut and shaft against the dial socket, including push travel. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
+5. The base has a locating recess for a nominal 77 × 41 × 21 mm holder. Leave space beside it for the 55 × 28 mm controller with its antenna near the side. The recess alone won't retain the cells. Board positions, cable paths and retention need checking with the actual parts.
+6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
 
-The only model is the horizontal deck. The repository ships `model.py`, the editable CadQuery source; running it locally produces the deck STEP and STL, and those generated files are not shipped. The deck is an appearance-and-fit prototype for adults.
+### Hidden volume ring
+
+The [ring concept](concepts/r01-ring.png) shows the light on. The unmarked knob turns indefinitely. Turning it should fade the volume display in, and a brief pause should fade it out.
+
+Eight positions at 60 lights per metre give a nominal strip backing diameter of 42.4 mm. The strip stands on edge with the lights facing inward. Route the ends through the rear notch. Check the assumed 8 mm strip width, package clearance and minimum bend radius before fitting. The removable black PLA ribs reach the underside of the lid to separate the segments.
+
+Try white and silver PLA before choosing the exterior. Light one chamber and check for bleed into the neighbours, visibility when idle and flex under the encoder push load. The continuous skin may spread light across the dividers.
+
+## Earlier horizontal deck
+
+Run `model.py` separately to produce the deck STEP and STL files locally. The deck is an appearance-and-fit prototype for adults.
 
 - No audio electronics, firmware, wiring, or validated hardware. The volume dial, keys, and meter are cosmetic in the current model; the keys are fixed, and the dial is bonded to its spindle.
 - The puck only has a recess for an optional tag. It does not include a tag.
@@ -43,7 +52,7 @@ These notes record the deck and are not the current next step.
 
 ### Printing and assembly
 
-These instructions apply only to the horizontal deck, not to the unmodelled cube. A PLA fit prototype on a Bambu Lab P1S was planned for the deck, but it is not the current next step.
+These instructions apply only to the horizontal deck. A PLA fit prototype on a Bambu Lab P1S was planned for the deck.
 
 1. Try a 0.4 mm nozzle, 0.16 or 0.20 mm layers, three walls and 15% infill. Use a smooth bed for the faceplate, which prints face down. Check first-layer compensation for the grille and engraved text. The deck needs at least 192 mm of usable bed width without a brim.
 2. Use warm grey for 01 and 02, graphite for 03–05, 07, 08, 10 and 11, and orange for 06 and 09. Recessed markings can be filled with contrasting paint. Use supports under the stage's central recess as needed. Clear the small holes after printing.
@@ -58,7 +67,7 @@ The design language takes cues from Teenage Engineering without copying a specif
 - Matte warm grey body `#DFDDD5`, graphite details `#292929`, signal orange accents `#FF5C00`, and off-white `#F4F1E8`.
 - A grid-based layout with a flat face and consistent rounded corners.
 - Precise circular perforations, recessed functional fasteners, and a thin graphite seam.
-- A central dark reader platform with fine marks.
+- A flush reader with fine marks on the upright player.
 - Restrained lowercase geometric type and the R-01 designation.
 - A knurled orange push dial and square charcoal keys with an orange play key.
 - A rear USB-C connector and charging light.
@@ -75,7 +84,7 @@ These are plans, not fitted or validated hardware. No wiring, pin assignments, o
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Shaft length and fit with the printed dial and spindle are not validated.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
 - **Power:** a USB-C charging board and two 18650 cells in a holder. The cells, holder, and their fit are not validated.
-- **Display:** the cube plan uses five diffused NeoPixel bars on one strip, with the spacing pending measurement. The deck model still has five separate meter slots. No model changes have been made for the deck, and no cube model exists.
+- **Display:** the upright design uses the hidden ring. The deck still has five separate meter slots.
 
 ## Project history
 
@@ -83,17 +92,14 @@ These are plans, not fitted or validated hardware. No wiring, pin assignments, o
 2. **Horizontal deck first.** The horizontal deck went first because GPT produced a printable mockup of it, which made it the easiest starting point. That deck became the only model.
 3. **Robot-free deck model.** The robot figure was removed and the CAD kept a simple puck. The stage became a flat reader platform, and the original dimensions, print orientation, and five-step assembly instructions were documented around the puck-based model. The puck only has a recess for an optional tag.
 4. **Deck fit and the thicker case.** The deck body is 192 × 92 × 29.6 mm with about 23.6 mm of internal height. About 22.4 mm is available under the stage, against a nominal 22 mm holder estimate; that estimate is not confirmed. The deck render proposes a thicker case, but the CAD has not been changed and no thicker-case dimensions exist.
-5. **Return to the upright cube.** The project later returned to the upright cube as the current design direction. The existing cube render is an early concept, and the fox figure in it is not part of the design. The cube has not been modelled.
-6. **Cube plan.** The cube plan is a top circular reader, an oversized orange EC11 push dial, a front circular speaker grille, three vertical buttons, five diffused NeoPixel bars on one strip with spacing pending measurement, a rear USB-C connector and charging light, and a screw-fastened bottom service panel.
+5. **Return to the upright player.** The [early cube](concepts/fox-alternative.png) lost the fox. The full-height front replaced the inset panel, and the ring replaced the five bars.
 
 ## Unknowns and outstanding work
 
-- Model the upright cube and set its dimensions, fit, and print orientation.
-- Determine the cube's reader, dial, button, bar, and service-panel geometry.
-- Determine the NeoPixel strip pitch and the spacing of the five diffused bars.
+- Test the light divider, diffuser thickness and strip bend.
 - Test PN532 read range through the printed parts before designing a reader mount.
 - Choose and validate the ESP32 board, PN532 module, EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
-- Measure the existing speaker and the available parts, then design its mount and retention.
+- Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
 - Design mounts and retention for the reader, boards, and cells; define cable routing, strain relief, and service access.
 - Write firmware that maps tag IDs to audio tracks.
 - Validate battery holder fit, charging, protection, heat, and mechanical retention.
@@ -105,4 +111,4 @@ These are plans, not fitted or validated hardware. No wiring, pin assignments, o
 - Do not treat the unpowered deck mock-up as a finished or safe electrical enclosure.
 - A battery build using two 18650 cells needs protected cells, a compatible holder and charging board, correct polarity, short-circuit and mechanical-damage protection, and a design that manages heat. Do not charge unattended.
 - Check every fit and all electrical safety before powering a build.
-- The upright cube has not been modelled or built, so it has no validated dimensions, fit, or electrical safety.
+- The upright enclosure is unprinted. Check control retention and mechanical fits before considering a powered build.

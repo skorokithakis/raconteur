@@ -1,16 +1,18 @@
 # Raconteur R-01
 
+[![Upright R-01 with a segmented volume ring](concepts/r01-ring.png)](concepts/r01-ring.png)
+
+Generated concept image. The enclosure hasn't been built yet. The aim is for the ring to disappear when the volume knob is idle.
+
 Raconteur is a design for a music player that children could use before they can read. The idea is that you put a little figurine on top of it and it plays the music associated with that figurine.
 
 The design takes quite a few cues from Teenage Engineering, particularly their fondness for oversized orange knobs.
 
-[![Early cube concept](concepts/fox-alternative.png)](concepts/fox-alternative.png)
-
-This is an early render of the cube, not a photo of a working player. The big orange knob is staying, but the fox isn't.
-
 Each figurine would have a little contactless tag underneath it, so the player could tell which one you'd put down. What the figurines will actually look like is still an open question.
 
 ## Project log
+
+The images below are generated design studies. Neither player has been printed.
 
 The first design was quite a bit flatter than the cube, and it had a little robot on it:
 
@@ -32,17 +34,29 @@ The five little bars next to the knob are supposed to show the volume. They're j
 
 At this point the project went back to the cube.
 
-The plan is to keep the reader and volume knob on top, with the speaker and three playback buttons on the front. The five bars would go on the front too, with a diffuser between them and a single NeoPixel strip.
+[![Early cube concept](concepts/fox-alternative.png)](concepts/fox-alternative.png)
 
-The cube would print as four pieces. A tube carries all the rounded edges and prints upright. The front and top are flat panels that print face down, so the grille holes and the reader marks come out clean, and a flat plate closes the bottom. Each panel would sit inside the tube's rounded edges with a deliberate thin seam around it. This mockup shows how those seams might look:
+The big orange knob is staying, but the fox isn't.
+
+The first attempt at placing the five bars put them under the speaker.
+
+Printing the grille face down would keep the holes round. That raised a question: how would a separate front panel look with a seam all the way around it?
 
 [![Cube mockup with separate front and top panels](concepts/cube-seam-mockup.png)](concepts/cube-seam-mockup.png)
 
-It's a generated image, not a model or a built device. The light next to the keys isn't in the plan, which puts the charging light on the back.
+That version came out too square. The next one brought back the wider body and tighter corners.
+
+[![Wider enclosure with an inset front](concepts/rounded-rect.png)](concepts/rounded-rect.png)
+
+Then the front became a whole wall, with a straight seam down each side. The other three walls wrap around all four corners. The five bars moved up next to the knob.
+
+[![Full-height front and vertical volume bars](concepts/r01-vertical-meter.png)](concepts/r01-vertical-meter.png)
+
+The knob turns indefinitely, so a pointer on it would soon point to the wrong volume. In the [latest concept](concepts/r01-ring.png), the strip curls around the knob instead. Eight lights would shine through a thin layer of plastic as you turn it, then fade out.
 
 ## Status
 
-Neither version has been built yet. The next step is to measure the parts on hand, including the spacing between the LEDs on the strip, before modelling the cube.
+Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
 
 If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted, the controls are just for show, and the project doesn't include audio electronics or firmware yet.
 
