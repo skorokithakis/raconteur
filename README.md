@@ -54,6 +54,10 @@ Then the front became a whole wall, with a straight seam down each side. The oth
 
 The knob turns indefinitely, so a pointer on it would soon point to the wrong volume. In the [latest concept](concepts/r01-ring.png), the strip curls around the knob instead. Eight lights would shine through a thin layer of plastic as you turn it, then fade out.
 
+Here's the first render generated from the actual enclosure geometry. The volume ring is off. The four screw holes are empty because the assembly only includes the printed parts. Nothing has been built yet.
+
+[![Upright enclosure rendered from the ten printed parts](concepts/upright-cad.png)](concepts/upright-cad.png)
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
