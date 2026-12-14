@@ -46,7 +46,6 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Literal
 
 import cadquery as cq
 import trimesh
@@ -72,6 +71,7 @@ SCREW_HOLE_DIAMETER = 3.4
 SCREW_HEAD_DIAMETER = 6.2
 SCREW_HEAD_DEPTH = 1.8
 ENGRAVE_DEPTH = 0.8
+LOGO_HEIGHT = 0.6
 
 SHELL_BOTTOM = BOTTOM_THICKNESS
 SHELL_TOP = HEIGHT - TOP_THICKNESS
@@ -321,9 +321,7 @@ def front_panel() -> cq.Workplane:
     body = add_buttons(body)
     body = add_front_screws(body)
     body = add_speaker_pilots(body)
-    body = engrave(body, "Raconteur", 5.5, -50.0, 15.0, "left")
-    body = engrave(body, "R-01", 4.0, 50.0, 15.0, "right")
-    return body
+    return add_lettering(body)
 
 
 def add_grille(body: cq.Workplane) -> cq.Workplane:
@@ -443,24 +441,27 @@ def add_speaker_pilots(body: cq.Workplane) -> cq.Workplane:
     return body
 
 
-def engrave(
-    body: cq.Workplane,
-    text: str,
-    size: float,
-    x: float,
-    z: float,
-    align: Literal["left", "right"],
-) -> cq.Workplane:
-    cutting = cq.Workplane("XZ", origin=(x, FRONT_Y + ENGRAVE_DEPTH, z)).text(
-        text,
-        size,
+def add_lettering(body: cq.Workplane) -> cq.Workplane:
+    # Positive extrusion on XZ points out of the front, towards negative Y.
+    logo = cq.Workplane("XZ", origin=(-50, FRONT_Y, 15)).text(
+        "Raconteur",
+        5.5,
+        LOGO_HEIGHT,
+        font="DejaVu Sans",
+        kind="bold",
+        halign="left",
+        valign="center",
+    )
+    designation = cq.Workplane("XZ", origin=(50, FRONT_Y + ENGRAVE_DEPTH, 15)).text(
+        "R-01",
+        4.0,
         ENGRAVE_DEPTH,
         font="DejaVu Sans",
         kind="bold",
-        halign=align,
+        halign="right",
         valign="center",
     )
-    return body.cut(cutting)
+    return body.union(logo).cut(designation)
 
 
 def top_plate() -> cq.Workplane:
@@ -873,9 +874,10 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         "dial": orange,
         "puck": (244, 241, 232),
     }
-    # The key faces and front point towards -Y. The sockets open away from the bed.
+    # Keep the raised logo off the bed. The rear speaker bosses need support
+    # under the surrounding panel in this orientation.
     rotations = {
-        "front_panel": 90,
+        "front_panel": -90,
         "previous": 90,
         "play": 90,
         "next": 90,

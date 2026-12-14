@@ -58,6 +58,10 @@ Here's the first render generated from the actual enclosure geometry. The volume
 
 [![Upright enclosure rendered from the ten printed parts](concepts/upright-cad.png)](concepts/upright-cad.png)
 
+The next revision raised the Raconteur lettering 0.6 mm above the front panel. This close-up is a render of the revised geometry.
+
+[![Raised Raconteur lettering](concepts/embossed.png)](concepts/embossed.png)
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
