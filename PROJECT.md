@@ -13,7 +13,7 @@ The nominal body measures **148 × 124 × 130 mm** (width, depth, height), exclu
 Use the individual meshes at 100%. They're oriented for printing. Check each layer in the slicer, particularly the upper front tabs on the upright shell and the 32.7 mm recess on the face-down lid. These may need local supports. The top has only 0.4 mm of plastic over the light channel. For two layers, use 0.2 mm for both the first and second layers.
 
 1. Print the U-shaped shell upright. It carries the back, sides and all four rounded corners. Check the rear USB-C opening and charging light against the actual charger before mounting anything.
-2. Print the full-height front **face up**. The Raconteur lettering rises 0.6 mm above the solid panel. R-01 stays recessed. The speaker bosses touch the bed, so support the broad rear surface between them and check the slicer preview for trapped supports in the grille.
+2. Print the full-height front **face down**, with the speaker bosses pointing up. The Raconteur lettering sits 0.6 mm below the surface, leaving 2.4 mm of solid plastic behind it. R-01 stays recessed by 0.8 mm.
 
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Check its depth including the magnet against the **35 mm placeholder**. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Trial-fit three MX switches in the 14 mm openings. The local plate thickness is 1.5 mm. The printed caps have cross sockets. Check full travel and retention on the actual switches.

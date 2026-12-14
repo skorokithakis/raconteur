@@ -62,6 +62,10 @@ The next revision raised the Raconteur lettering 0.6 mm above the front panel. T
 
 [![Raised Raconteur lettering](concepts/embossed.png)](concepts/embossed.png)
 
+The current version recesses the lettering by 0.6 mm instead. That lets the front lie flat on the print bed again, with 2.4 mm of plastic behind the letters.
+
+[![Render of the recessed Raconteur lettering](concepts/debossed.png)](concepts/debossed.png)
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.

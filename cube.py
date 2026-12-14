@@ -71,7 +71,7 @@ SCREW_HOLE_DIAMETER = 3.4
 SCREW_HEAD_DIAMETER = 6.2
 SCREW_HEAD_DEPTH = 1.8
 ENGRAVE_DEPTH = 0.8
-LOGO_HEIGHT = 0.6
+LOGO_DEPTH = 0.6
 
 SHELL_BOTTOM = BOTTOM_THICKNESS
 SHELL_TOP = HEIGHT - TOP_THICKNESS
@@ -443,10 +443,11 @@ def add_speaker_pilots(body: cq.Workplane) -> cq.Workplane:
 
 def add_lettering(body: cq.Workplane) -> cq.Workplane:
     # Positive extrusion on XZ points out of the front, towards negative Y.
-    logo = cq.Workplane("XZ", origin=(-50, FRONT_Y, 15)).text(
+    assert 0 < LOGO_DEPTH < FRONT_THICKNESS
+    logo = cq.Workplane("XZ", origin=(-50, FRONT_Y + LOGO_DEPTH, 15)).text(
         "Raconteur",
         5.5,
-        LOGO_HEIGHT,
+        LOGO_DEPTH,
         font="DejaVu Sans",
         kind="bold",
         halign="left",
@@ -461,7 +462,7 @@ def add_lettering(body: cq.Workplane) -> cq.Workplane:
         halign="right",
         valign="center",
     )
-    return body.union(logo).cut(designation)
+    return body.cut(logo).cut(designation)
 
 
 def top_plate() -> cq.Workplane:
@@ -874,10 +875,9 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         "dial": orange,
         "puck": (244, 241, 232),
     }
-    # Keep the raised logo off the bed. The rear speaker bosses need support
-    # under the surrounding panel in this orientation.
+    # Recessed lettering lets the panel lie flat with the speaker bosses up.
     rotations = {
-        "front_panel": -90,
+        "front_panel": 90,
         "previous": 90,
         "play": 90,
         "next": 90,
