@@ -34,6 +34,12 @@ At this point the project went back to the cube.
 
 The plan is to keep the reader and volume knob on top, with the speaker and three playback buttons on the front. The five bars would go on the front too, with a diffuser between them and a single NeoPixel strip.
 
+The cube would print as four pieces. A tube carries all the rounded edges and prints upright. The front and top are flat panels that print face down, so the grille holes and the reader marks come out clean, and a flat plate closes the bottom. Each panel would sit inside the tube's rounded edges with a deliberate thin seam around it. This mockup shows how those seams might look:
+
+[![Cube mockup with separate front and top panels](concepts/cube-seam-mockup.png)](concepts/cube-seam-mockup.png)
+
+It's a generated image, not a model or a built device. The light next to the keys isn't in the plan, which puts the charging light on the back.
+
 ## Status
 
 Neither version has been built yet. The next step is to measure the parts on hand, including the spacing between the LEDs on the strip, before modelling the cube.

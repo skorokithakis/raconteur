@@ -26,6 +26,8 @@ Guidance for agents working in this repository.
   - `concepts/fox-alternative.png` for the early upright cube concept.
   - `concepts/r-01-mockup.png` for the robot-free horizontal deck.
   - `concepts/original-concept.png` for the original robot concept.
+  - `concepts/cube-seam-mockup.png` for the cube's four-piece split and panel seams.
+- Add every new render or mockup to `README.md` inline, in the chronological project story, and label it as a generated image, not a model or a built device.
 - Keep the deck renders inline in the chronological project story.
 - Do not regenerate or replace concept images without being asked.
 - Ensure any new image has no personal metadata. Strip metadata before adding it.
