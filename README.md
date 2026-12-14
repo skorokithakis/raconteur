@@ -1,14 +1,14 @@
 # Raconteur R-01
 
-I want to build a music player that my kid can use before they can read. The idea is that you put a little figurine on top of it and it plays the music associated with that figurine.
+Raconteur is a design for a music player that children could use before they can read. The idea is that you put a little figurine on top of it and it plays the music associated with that figurine.
 
-I'm calling it Raconteur, and I'm trying to make it look like something Teenage Engineering would make, mostly because I really like how their stuff looks.
+The design takes quite a few cues from Teenage Engineering, particularly their fondness for oversized orange knobs.
 
 [![Early cube concept](concepts/fox-alternative.png)](concepts/fox-alternative.png)
 
-This is an early render of the cube, not a photo of something I've built. I'm keeping the big orange knob, but not the fox.
+This is an early render of the cube, not a photo of a working player. The big orange knob is staying, but the fox isn't.
 
-Each figurine would have a little contactless tag underneath it, so the player could tell which one you'd put down. I haven't figured out what the figurines themselves will look like yet.
+Each figurine would have a little contactless tag underneath it, so the player could tell which one you'd put down. What the figurines will actually look like is still an open question.
 
 ## Project log
 
@@ -16,30 +16,30 @@ The first design was quite a bit flatter than the cube, and it had a little robo
 
 [![Original Raconteur robot concept](concepts/original-concept.png)](concepts/original-concept.png)
 
-I liked both designs, but I started with the flat one for a very simple reason: GPT gave me a printable model of it.
+The flat version got a head start for a fairly mundane reason: GPT had produced a printable model of it.
 
-I took the robot off the model and kept the round puck it stood on, which has a recess underneath for a tag. Then I started looking at how much room I had for the bits that would actually play music.
+The next version of the model dropped the robot but kept the round puck it stood on, with a recess underneath for a tag. Then came the question of where to put the electronics.
 
-I had 22.4 mm under the puck reader, and I reckoned the holder for my two 18650 cells would take up about 22 mm of that. I still need to measure the holder, but that left me a fairly optimistic 0.4 mm for the reader itself.
+There's 22.4 mm of space under the platform where the puck sits. The holder for the two 18650 cells still needs measuring, but at an estimated 22 mm tall, it would leave a fairly optimistic 0.4 mm for the reader itself.
 
-So I asked for another render with a thicker case. I never got around to making the printable model any thicker.
+That prompted another render with a thicker case. The printable model is still the original thickness.
 
 [![Raconteur horizontal deck](concepts/r-01-mockup.png)](concepts/r-01-mockup.png)
 
-I already have an EC11 rotary encoder for the volume knob. You can also press down on the shaft, so I could use it to mute the player without having to find room for another button.
+The EC11 rotary encoder on hand for the volume knob also has a push switch. Pressing the knob could mute the player, which would save finding room for another button.
 
-The five little bars next to the knob are supposed to show the volume. They're just recesses in the model, and I really don't want to solder five tiny LEDs individually. Luckily, I have a fairly dense NeoPixel strip, so I can space the bars to match the LEDs on it.
+The five little bars next to the knob are supposed to show the volume. They're just recesses in the model, but there's a way to light them without having to solder five tiny LEDs individually: space the bars to match the LEDs on a strip.
 
-At this point I decided to go back to the cube.
+At this point the project went back to the cube.
 
-I'll keep the reader and volume knob on top, with the speaker and three playback buttons on the front. I also want to put the five bars on the front of the cube, with a diffuser between them and the strip.
+The plan is to keep the reader and volume knob on top, with the speaker and three playback buttons on the front. The five bars would go on the front too, with a diffuser between them and a single NeoPixel strip.
 
 ## Status
 
-I haven't built either version yet. Next I need to measure the parts I have, including the spacing between the LEDs, so I can start modelling the cube.
+Neither version has been built yet. The next step is to measure the parts on hand, including the spacing between the LEDs on the strip, before modelling the cube.
 
-If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. I haven't printed it yet, the controls are just for show, and I haven't added any audio electronics or written the firmware.
+If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted, the controls are just for show, and the project doesn't include audio electronics or firmware yet.
 
 **The printable mockup is for adults only.** It has small parts that can come off, so keep it away from children.
 
-I've put the dimensions, printing and assembly instructions for the flat version, and my notes on the hardware for the cube in [PROJECT.md](PROJECT.md).
+[PROJECT.md](PROJECT.md) has the dimensions and assembly instructions for anyone who wants to print the flat version, along with notes on the hardware for the cube.

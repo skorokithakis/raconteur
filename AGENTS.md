@@ -4,6 +4,7 @@ Guidance for agents working in this repository.
 
 ## Documentation
 
+- Reserve first-person prose for text the human author wrote personally. Preserve it when editing. Write new documentation in conversational third person, and address the reader directly where useful. Do not write as the author or use “we” on their behalf.
 - Lead `README.md` with the available render of the current design direction. The current direction is the upright cube, and the existing cube render is an early cube concept: label it as such, state that the fox figure is not part of the current design, and state that it is not a built device. Do not infer the current design from filename or recency.
 - The current design direction and the current model are different things. The upright cube is unmodelled; the repository ships `model.py` for the horizontal deck, and running it locally produces that deck's STEP and STL. Keep the cube plan and the deck model clearly separate.
 - Keep public docs accurate about generated files: only `model.py` ships; STEP and STL are local outputs.
