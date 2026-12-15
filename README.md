@@ -12,7 +12,7 @@ Each figurine would have a little contactless tag underneath it, so the player c
 
 ## Project log
 
-The images below are generated design studies. Neither player has been printed.
+The images below are generated design studies. Neither player has been fully printed; the upright player has only a lid and dial test piece.
 
 The first design was quite a bit flatter than the cube, and it had a little robot on it:
 

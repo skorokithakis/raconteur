@@ -10,20 +10,20 @@ The nominal body measures **148 × 124 × 130 mm** (width, depth, height), exclu
 
 ### Printing and trial assembly
 
-Use the individual meshes at 100%. They're oriented for printing. Check each layer in the slicer, particularly the upper front tabs on the upright shell and the 32.7 mm recess on the face-down lid. These may need local supports. The top has only 0.4 mm of plastic over the light channel. For two layers, use 0.2 mm for both the first and second layers.
+Use the individual meshes at 100%. They're oriented for printing. Check each layer in the slicer, particularly the upper front tabs on the upright shell and the 32.7 mm recess on the face-down lid. These may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
 
 1. Print the U-shaped shell upright. It carries the back, sides and all four rounded corners. Check the rear USB-C opening and charging light against the actual charger before mounting anything.
 2. Print the full-height front **face down**, with the speaker bosses pointing up. The Raconteur lettering sits 0.6 mm below the surface, leaving 2.4 mm of solid plastic behind it. R-01 stays recessed by 0.8 mm.
 
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Nothing sits behind the speaker: there's about 43 mm to the battery holder at its lower edge and more than 100 mm to the rear wall behind its centre, so its depth doesn't constrain the layout. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
-4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
+4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). The divider is 2 mm deeper for the 10 mm strip, so check screw lengths before tightening.
 5. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell into place before fitting the battery holder.
 6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
 
 ### Encoder and base mounts
 
-Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. The knob must still depress without hitting the nut or lid.
+Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. On the first print the shaft held the 17 mm dial 2.4 mm above the lid. The skirt now reaches 1.6 mm lower, which should leave about 0.8 mm: enough for the roughly 0.5 mm EC11 push travel, plus about 0.3 mm before the skirt lands. Check that the switch clicks before the dial touches the lid.
 
 The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips and separate side stops. Thread one tie through each runner from front to back and loop it over the holder. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
@@ -48,7 +48,13 @@ The clearance check uses the measured bare board and a centred, rounded socket w
 
 The [ring concept](concepts/r01-ring.png) shows the light on. The unmarked knob turns indefinitely. Turning it should fade the volume display in, and a brief pause should fade it out.
 
-Eight positions at 60 lights per metre give a nominal strip backing diameter of 42.4 mm. The strip stands on edge with the lights facing inward. Route the ends through the rear notch. Check the assumed 8 mm strip width, package clearance and minimum bend radius before fitting. The removable black PLA ribs reach the underside of the lid to separate the segments.
+Eight positions at 60 lights per metre give a nominal strip backing diameter of 42.4 mm. The strip stands on edge with the lights facing inward. Route the ends through the rear notch. The measured NeoPixel strip is 10 mm wide, so it stands about 3 mm below the lid and the divider reaches 10.6 mm below the skin to hold it. A 1.2 mm wall on the divider continues the channel's outer wall behind that lower edge, so light can't leak out under the lid. The channel stays 8 mm wide radially. Check package clearance and minimum bend radius before fitting. The removable black PLA ribs reach the underside of the lid to separate the segments.
+
+The ring diameter fixes the strip density: 8 lights need a 60 per metre strip and 16 need 120 per metre. The first light test uses 4 NeoPixels from a 30 per metre strip, which land in every other segment of the unchanged divider. A non-addressable 12 V RGB strip can't light single segments.
+
+The first print had a 0.4 mm skin, printed face down. The channel walls, which start directly on top of the skin, showed through as a dark line round the ring. The skin is now 1.0 mm. If the line still shows, the next option is to slope the edge of the channel roof so the skin thickens gradually.
+
+The encoder nut clamps an island of lid inside the ring, and above the channel only the skin joins it to the rest of the lid. The divider's lip supports the island from below and carries the push load to the lid through its two screw posts. Without the divider, the skin alone takes the push, so fit it before pressing hard.
 
 Try white and silver PLA before choosing the exterior. Light one chamber and check for bleed into the neighbours, visibility when idle and flex under the encoder push load. The continuous skin may spread light across the dividers.
 
@@ -130,7 +136,7 @@ This section records where the upright design stands, so work can resume without
 - **Split:** a plan-view U shell (back, both sides, all four rounded corners), a flat full-height front, a flat lid and a flat base. The front shows only two straight vertical seams where the flat face meets the corners, and keeps four visible corner screws for the look. Rejected: an inset front panel with a seam all round it, an open-front box, a bottom service panel, and a three-piece top/middle/bottom split.
 - **Front:** 77 mm grille on the left, three full-size plate-mount MX switches (previous, orange play/pause, next) on the right, "Raconteur" debossed 0.6 mm (raised lettering was tried and reverted), "R-01" recessed.
 - **Lid:** flush reader with marks and a 32 mm puck seat, and an unmarked knurled orange dial. The EC11 turns indefinitely, so the dial has no pointer or scale.
-- **Volume display:** eight segments of the 60 LEDs/m strip wrapped round the dial, shining through a 0.4 mm skin, separated by a removable black PLA divider. Hidden when idle; fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
+- **Volume display:** eight segments of a 60 LEDs/m strip (or 16 of a 120 LEDs/m strip) wrapped round the dial, shining through a 1.0 mm skin, separated by a removable black PLA divider. Hidden when idle; fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
@@ -142,14 +148,15 @@ This section records where the upright design stands, so work can resume without
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
 - **ESP32 board:** 22 × 18 mm.
-- **EC11:** bare encoder with a threaded bushing and nut. Body width and shaft length are nominal.
+- **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. On the first print the shaft held the dial 2.4 mm above the lid; the dial now compensates to leave 0.8 mm.
+- **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
 
 ### Open questions
 
 - Which amplifier board is on hand.
 - The PN532 board hasn't arrived. Its 42.7 × 40.4 mm pocket in the lid is a nominal size; measure the board and check read range through the lid when it does.
 - Light bleed between segments and visibility when idle. Test before printing the whole lid.
-- Nothing has been printed. All clearances in `cube.py` are nominal until trial-fitted.
+- Only a test piece of the lid and the dial has been printed. All other clearances in `cube.py` are nominal until trial-fitted.
 
 ## Unknowns and outstanding work
 
@@ -168,4 +175,4 @@ This section records where the upright design stands, so work can resume without
 - Do not treat the unpowered deck mock-up as a finished or safe electrical enclosure.
 - A battery build using two 18650 cells needs protected cells, a compatible holder and charging board, correct polarity, short-circuit and mechanical-damage protection, and a design that manages heat. Do not charge unattended.
 - Check every fit and all electrical safety before powering a build.
-- The upright enclosure is unprinted. Check control retention and mechanical fits before considering a powered build.
+- Apart from a lid and dial test piece, the upright enclosure is unprinted. Check control retention and mechanical fits before considering a powered build.

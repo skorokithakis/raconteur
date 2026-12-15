@@ -19,8 +19,8 @@ Four M3 through bolts enter from below, pass through clearance channels in
 the U shell's corner posts and thread into inserts in the top plate. Four
 recessed M3 screws hold the front panel to the U shell's front returns.
 
-The charger dimensions are measured; clearances are provisional. Nothing
-has been printed or fit-tested. The model omits hardware and wiring.
+The charger dimensions are measured; clearances are provisional. Only a lid
+and dial test piece has been printed. The model omits hardware and wiring.
 The speaker is a physical part, not a printed one; the front panel
 only provides its full 77 mm perforated field, the 60 mm square pilot bosses
 and clear space behind it.
@@ -32,8 +32,8 @@ bridging; the PN532 and LED pockets then open upwards. Printing it top face
 up instead needs support under those underside pockets. The U shell's local
 front returns may also need support depending on the final print orientation.
 
-The LED master ring is the strip backing path. The channel runs one strip
-width inward for the lit face and is open to the underside, so the strip may
+The LED master ring is the strip backing path. The channel runs 8 mm
+inward for the lit face and is open to the underside, so the strip may
 stand proud of the top plate and the divider insert can pick it up from
 below.
 
@@ -116,14 +116,27 @@ ENCODER_LAND_DEPTH = 0.4
 ENCODER_PANEL_LAND_DIAMETER = 20.0
 ENCODER_SEAT_Z = HEIGHT - ENCODER_LAND_DEPTH - ENCODER_PANEL_THICKNESS
 LED_STRIP_PITCH = 1000.0 / 60.0
-LED_STRIP_WIDTH = 8.0
+# Measured: the NeoPixel strip is 10 mm wide. It stands on edge, so its width
+# sets how far the divider reaches below the lid. The channel keeps its 8 mm
+# radial width so the printed lid face does not change.
+LED_STRIP_WIDTH = 10.0
+LED_CHANNEL_WIDTH = 8.0
 LED_COUNT = 8
 # The master ring is the strip backing path; eight LEDs at 60 per metre fit
-# its circumference. The channel extends one strip width inward from it.
+# its circumference. The channel extends 8 mm inward from it.
 LED_MASTER_RING_DIAMETER = LED_COUNT * LED_STRIP_PITCH / math.pi
 LED_CHANNEL_OUTER_DIAMETER = LED_MASTER_RING_DIAMETER
-LED_CHANNEL_INNER_DIAMETER = LED_MASTER_RING_DIAMETER - 2 * LED_STRIP_WIDTH
-LED_FACE_THICKNESS = 0.4
+LED_CHANNEL_INNER_DIAMETER = LED_MASTER_RING_DIAMETER - 2 * LED_CHANNEL_WIDTH
+# One millimetre (five 0.2 mm layers) matches a typical solid shell. A 0.4 mm
+# test print showed the channel walls as a dark line through the skin, and
+# without the divider fitted the skin alone holds the encoder island.
+LED_FACE_THICKNESS = 1.0
+# Measured on a printed dial: the shaft left 2.4 mm under a 17 mm dial. The
+# skirt grows downwards by the difference so the top stays put, and the gap
+# leaves about 0.3 mm past the EC11 click, which needs roughly 0.5 mm.
+DIAL_MEASURED_GAP = 2.4
+DIAL_GAP = 0.8
+DIAL_SKIRT_EXTENSION = DIAL_MEASURED_GAP - DIAL_GAP
 
 BUTTON_X = 41.0
 BUTTON_Z = (38.0, 66.0, 94.0)
@@ -590,7 +603,7 @@ def reader_marks() -> cq.Workplane:
 def led_channel() -> cq.Workplane:
     # The backing path is the master ring. The strip sits against its outer
     # wall with the LEDs facing inward. The channel is open to the underside,
-    # so the 8 mm strip may project below the 8 mm top plate and the divider
+    # so the 10 mm strip may project below the 8 mm top plate and the divider
     # insert can pick it up.
     channel = cylinder_z(
         LED_CHANNEL_OUTER_DIAMETER / 2,
@@ -805,8 +818,12 @@ def divider() -> cq.Workplane:
     roof = HEIGHT - LED_FACE_THICKNESS
     floor = roof - LED_STRIP_WIDTH - 0.6
     base = floor - 2
-    part = cylinder_z(outer + 1, base, floor, 0, 0)
+    part = cylinder_z(outer + 1.2, base, floor, 0, 0)
     part = part.union(cylinder_z(inner - 0.2, floor, SHELL_TOP, 0, 0))
+    # The 10 mm strip hangs below the 8 mm lid. This wall continues the lid's
+    # channel wall behind it, so light can't leak out under the lid edge.
+    backing = cylinder_z(outer + 1.2, floor, SHELL_TOP, 0, 0)
+    part = part.union(backing.cut(cylinder_z(outer, floor - 1, SHELL_TOP + 1, 0, 0)))
     part = part.cut(cylinder_z(11, base - 1, SHELL_TOP + 1, 0, 0))
     for index in range(LED_COUNT):
         rib = block(inner + 0.25, outer - 0.9, -0.6, 0.6, floor, roof)
@@ -825,17 +842,28 @@ def divider() -> cq.Workplane:
 
 def dial() -> cq.Workplane:
     # Leave travel below the skirt and keep the nut clear of the D socket.
-    part = cq.Workplane().circle(15).extrude(17).edges(">Z").chamfer(0.6)
+    drop = DIAL_SKIRT_EXTENSION
+    part = (
+        cq.Workplane(origin=(0, 0, -drop))
+        .circle(15)
+        .extrude(17 + drop)
+        .edges(">Z")
+        .chamfer(0.6)
+    )
     points = [
         (15.2 * math.cos(i * math.pi / 20), 15.2 * math.sin(i * math.pi / 20))
         for i in range(40)
     ]
     part = part.cut(
-        cq.Workplane().pushPoints(points).circle(0.9).extrude(18, combine=False)
+        cq.Workplane(origin=(0, 0, -drop - 1))
+        .pushPoints(points)
+        .circle(0.9)
+        .extrude(19 + drop, combine=False)
     )
     socket = cylinder_z(3.1, 0, 15, 0, 0).intersect(block(-4, 4, -4, 1.6, 0, 16))
-    part = part.cut(socket).cut(cylinder_z(7.5, -1, 3, 0, 0))
-    return part.translate((*ENCODER_XY, HEIGHT + 2))
+    part = part.cut(socket).cut(cylinder_z(7.5, -drop - 1, 3, 0, 0))
+    # The model places the dial where the measured shaft would hold it.
+    return part.translate((*ENCODER_XY, HEIGHT + DIAL_MEASURED_GAP))
 
 
 def keycap(direction: int) -> cq.Workplane:
@@ -1111,7 +1139,8 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     for name in ("previous", "play", "next"):
         pressed = parts[name].translate((0, 4, 0))
         assert pressed.val().BoundingBox().ymax < FRONT_Y, name
-    assert parts["dial"].val().BoundingBox().zmin - HEIGHT >= 1.5
+    dial_gap = parts["dial"].val().BoundingBox().zmin - HEIGHT
+    assert abs(dial_gap - DIAL_GAP) < 0.01, dial_gap
 
 
 def export(parts: dict[str, cq.Workplane]) -> None:
