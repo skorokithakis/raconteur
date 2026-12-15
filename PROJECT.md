@@ -56,7 +56,7 @@ Print one `diffuser.stl` in clear PETG first. Slide it inward from the rim, narr
 
 Fit the inserts before wrapping the strip around the ribs. Stand the strip on edge with the lights facing into the recesses. The backing follows a nominal 42.4 mm diameter. Check the bend and guide the leads through the rear notch. Hold the strip in place as you fit the divider to the lid.
 
-The ring diameter fixes the strip density: 8 lights need a 60 per metre strip and 16 need 120 per metre. The first light test uses 4 NeoPixels from a 30 per metre strip, which land in every other segment of the unchanged divider. A non-addressable 12 V RGB strip can't light single segments.
+The first test used the available 30 LEDs/m strip, with four lights in alternate chambers. The planned 120 LEDs/m strip gives 16 lights around the same 133.3 mm circumference, two per chamber. Check the new strip dimensions and package positions before adapting the single-light diffuser recess. A non-addressable 12 V RGB strip can't light single segments.
 
 The first print had a 0.4 mm skin, printed face down. The channel walls, which start directly on top of the skin, showed through as a dark line round the ring. The skin is now 1.0 mm. If the line still shows, the next option is to slope the edge of the channel roof so the skin thickens gradually.
 
@@ -154,7 +154,7 @@ The encoder pins were chosen to sit close together on the header. The encoder an
 
 The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit NeoPixel. It is only an encoder and light ring test:
 
-- The EC11 sets a level from 0 to 4 lights, matching the 30 per metre test strip; eight lights are planned for the 60 per metre ring. Each detent changes the level by one, clamped at both ends, and the level starts at half.
+- The EC11 sets a level from 0 to 4 lights, matching the 30 per metre test strip. The firmware still needs adapting for the planned 16 lights. Each detent changes the level by one, clamped at both ends, and the level starts at half.
 - Turning wakes the orange ring and it fades out after 2 seconds without a turn. Each LED fades on, off or between orange and red in 150 ms, with an easy-to-tune brightness cap. Only the fade out after the timeout is slower, at 600 ms.
 - The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
@@ -181,7 +181,7 @@ This section records where the upright design stands, so work can resume without
 - **Split:** a plan-view U shell (back, both sides, all four rounded corners), a flat full-height front, a flat lid and a flat base. The front shows only two straight vertical seams where the flat face meets the corners, and keeps four visible corner screws for the look. Rejected: an inset front panel with a seam all round it, an open-front box, a bottom service panel, and a three-piece top/middle/bottom split.
 - **Front:** 77 mm grille on the left, three full-size plate-mount MX switches (previous, orange play/pause, next) on the right, "Raconteur" debossed 0.6 mm (raised lettering was tried and reverted), "R-01" recessed.
 - **Lid:** flush reader with marks and a 32 mm puck seat, and an unmarked knurled orange dial. The EC11 turns indefinitely, so the dial has no pointer or scale.
-- **Volume display:** eight lights at 60 LEDs/m behind a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
+- **Volume display:** plan for 16 lights at 120 LEDs/m behind eight slots and a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
