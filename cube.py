@@ -133,6 +133,16 @@ LED_CHANNEL_INNER_DIAMETER = LED_MASTER_RING_DIAMETER - 2 * LED_CHANNEL_WIDTH
 # test print showed the channel walls as a dark line through the skin, and
 # without the divider fitted the skin alone holds the encoder island.
 LED_FACE_THICKNESS = 1.0
+LED_STRIP_THICKNESS = 0.5  # Measured between packages.
+MASK_RADIUS = LED_MASTER_RING_DIAMETER / 2 - LED_STRIP_THICKNESS - 0.1
+MASK_BORE = LED_CHANNEL_INNER_DIAMETER / 2 + 0.25
+MASK_WALL = 1.2
+MASK_TOP = HEIGHT - LED_FACE_THICKNESS
+MASK_CEILING = MASK_TOP - 0.8
+MASK_FLOOR = MASK_TOP - LED_STRIP_WIDTH - 0.6
+DIVIDER_POST_OFFSET = LED_MASTER_RING_DIAMETER / 2 + 4
+DIVIDER_POST_RADIUS = 3.0
+DIAL_RADIUS = 15.0
 # Measured on the printed 18.6 mm dial, whose skirt reached 1.6 mm below the
 # first 17 mm dial: with the switch clicked, the skirt still stood 2.0 mm above
 # the lid. That is about 1.7 mm more than predicted from an earlier measurement
@@ -808,27 +818,53 @@ def bottom_plate() -> cq.Workplane:
 
 
 def divider_mounts() -> tuple[float, float]:
-    offset = LED_MASTER_RING_DIAMETER / 2 + 4
+    offset = DIVIDER_POST_OFFSET
     return ENCODER_XY[0] - offset, ENCODER_XY[0] + offset
+
+
+def mask_slot() -> cq.Workplane:
+    """An 8 mm curved pill, including the two semicircular ends."""
+    half_width = 1.2
+    radius = DIAL_RADIUS + 2.5 + half_width
+    angle = (4 - half_width) / radius
+    cosine, sine = math.cos(angle), math.sin(angle)
+    inner, outer = radius - half_width, radius + half_width
+    tip = (radius * cosine - half_width * sine, radius * sine + half_width * cosine)
+    return (
+        cq.Workplane(origin=(0, 0, MASK_CEILING - 1))
+        .moveTo(inner * cosine, -inner * sine)
+        .threePointArc((inner, 0), (inner * cosine, inner * sine))
+        .threePointArc(tip, (outer * cosine, outer * sine))
+        .threePointArc((outer, 0), (outer * cosine, -outer * sine))
+        .threePointArc((tip[0], -tip[1]), (inner * cosine, -inner * sine))
+        .close()
+        .extrude(3)
+    )
 
 
 def divider() -> cq.Workplane:
     # A lip under the encoder island takes the push load off the thin skin.
     inner = LED_CHANNEL_INNER_DIAMETER / 2
     outer = LED_MASTER_RING_DIAMETER / 2
-    roof = HEIGHT - LED_FACE_THICKNESS
-    floor = roof - LED_STRIP_WIDTH - 0.6
+    floor = MASK_FLOOR
     base = floor - 2
     part = cylinder_z(outer + 1.2, base, floor, 0, 0)
     part = part.union(cylinder_z(inner - 0.2, floor, SHELL_TOP, 0, 0))
-    # The 10 mm strip hangs below the 8 mm lid. This wall continues the lid's
-    # channel wall behind it, so light can't leak out under the lid edge.
-    backing = cylinder_z(outer + 1.2, floor, SHELL_TOP, 0, 0)
-    part = part.union(backing.cut(cylinder_z(outer, floor - 1, SHELL_TOP + 1, 0, 0)))
     part = part.cut(cylinder_z(11, base - 1, SHELL_TOP + 1, 0, 0))
+    # Keep the outer edge open so each diffuser can slide in before the
+    # strip wraps around the ribs. The floor supports the strip from below.
+    wall = cylinder_z(MASK_BORE + MASK_WALL, floor, MASK_TOP, 0, 0)
+    roof = cylinder_z(MASK_RADIUS, MASK_CEILING, MASK_TOP, 0, 0)
+    mask = wall.union(roof).cut(cylinder_z(MASK_BORE, floor - 1, MASK_TOP + 1, 0, 0))
+    half = MASK_WALL / 2
+    rib = block(MASK_BORE + half, MASK_RADIUS, -half, half, floor, MASK_CEILING)
+    rib = rib.intersect(cylinder_z(MASK_RADIUS, floor, MASK_CEILING, 0, 0))
+    slot = mask_slot()
+    pitch = 360 / LED_COUNT
     for index in range(LED_COUNT):
-        rib = block(inner + 0.25, outer - 0.9, -0.6, 0.6, floor, roof)
-        part = part.union(rib.rotate((0, 0, 0), (0, 0, 1), 360 * index / LED_COUNT))
+        mask = mask.union(rib.rotate((0, 0, 0), (0, 0, 1), pitch * index))
+        mask = mask.cut(slot.rotate((0, 0, 0), (0, 0, 1), pitch * (index + 0.5)))
+    part = part.union(mask)
     # The strip ends meet at the back. Leads leave through the backing plate.
     part = part.cut(block(-3, 3, outer - 3, outer + 2, base - 1, floor + 0.1))
     part = part.translate((*ENCODER_XY, 0))
@@ -836,9 +872,39 @@ def divider() -> cq.Workplane:
         side = 1 if x > ENCODER_XY[0] else -1
         y = ENCODER_XY[1]
         part = part.union(block(x - side * 6, x + side * 3, y - 3, y + 3, base, floor))
-        part = part.union(cylinder_z(3, floor, SHELL_TOP, x, y))
+        part = part.union(cylinder_z(DIVIDER_POST_RADIUS, floor, SHELL_TOP, x, y))
         part = part.cut(cylinder_z(1.15, base - 1, SHELL_TOP + 1, x, y))
     return part
+
+
+def diffuser() -> cq.Workplane:
+    """One optional insert, loaded radially before the strip closes the chamber."""
+    clearance = 0.25
+    floor = MASK_FLOOR + clearance
+    ceiling = MASK_CEILING - clearance
+    outer = MASK_RADIUS - clearance
+    inner = MASK_BORE + MASK_WALL + clearance
+    sector = cylinder_z(outer, floor, ceiling, 0, 0).cut(
+        cylinder_z(inner, floor - 1, ceiling + 1, 0, 0)
+    )
+    # Offset the sides parallel to the ribs for uniform sliding clearance.
+    pitch = 360 / LED_COUNT
+    offset = MASK_WALL / 2 + clearance
+    for side in (-1, 1):
+        trim = block(-30, 30, -side * offset, side * 30, floor - 1, ceiling + 1)
+        sector = sector.cut(trim.rotate((0, 0, 0), (0, 0, 1), side * pitch / 2))
+    # The outer corners pass the screw posts partway through insertion.
+    # Limit the width to the clear corridor along the insertion axis.
+    post_distance = DIVIDER_POST_OFFSET * math.sin(math.pi / LED_COUNT)
+    half_width = post_distance - DIVIDER_POST_RADIUS - clearance
+    sector = sector.intersect(
+        block(0, outer + 1, -half_width, half_width, floor, ceiling)
+    )
+    # The package has not been measured. Allow for the strip's vertical play.
+    centre = (MASK_FLOOR + MASK_TOP) / 2
+    pocket = block(outer - 2.6, outer + 1, -3.5, 3.5, centre - 3.5, centre + 3.5)
+    wedge = sector.cut(pocket)
+    return wedge.rotate((0, 0, 0), (0, 0, 1), pitch / 2).translate((*ENCODER_XY, 0))
 
 
 def dial() -> cq.Workplane:
@@ -846,7 +912,7 @@ def dial() -> cq.Workplane:
     drop = DIAL_SKIRT_EXTENSION
     part = (
         cq.Workplane(origin=(0, 0, -drop))
-        .circle(15)
+        .circle(DIAL_RADIUS)
         .extrude(17 + drop)
         .edges(">Z")
         .chamfer(0.6)
@@ -910,6 +976,7 @@ def build() -> dict[str, cq.Workplane]:
         "charger_keeper": charger_keeper(),
         "light_guide": light_guide(),
         "divider": divider(),
+        "diffuser": diffuser(),
         "dial": dial(),
         "previous": keycap(-1),
         "play": keycap(0),
@@ -960,6 +1027,17 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         for second in names[index + 1 :]:
             overlap = parts[first].intersect(parts[second]).val().Volume()
             assert overlap < 0.01, f"{first} and {second} overlap by {overlap:.3f} mm³"
+
+    # A seated wedge can fit even when its outer corners catch a screw post
+    # on the way in. Check each chamber before the strip and lid go on.
+    for index in range(LED_COUNT):
+        rotation = index * 360 / LED_COUNT
+        angle = math.radians(rotation + 180 / LED_COUNT)
+        wedge = parts["diffuser"].rotate((*ENCODER_XY, 0), (*ENCODER_XY, 1), rotation)
+        for distance in range(15):
+            step = (distance * math.cos(angle), distance * math.sin(angle), 0)
+            overlap = parts["divider"].intersect(wedge.translate(step)).val().Volume()
+            assert overlap < 0.001, f"diffuser catches in chamber {index + 1} at {distance} mm"
 
     reader_skin = TOP_THICKNESS - PUCK_SEAT_DEPTH - PN532_POCKET_DEPTH
     assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
@@ -1148,6 +1226,7 @@ def export(parts: dict[str, cq.Workplane]) -> None:
     orange = (255, 92, 0)
     colors = {
         "divider": graphite,
+        "diffuser": (204, 227, 233),
         "bottom_plate": graphite,
         "previous": graphite,
         "next": graphite,

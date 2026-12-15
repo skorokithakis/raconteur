@@ -70,6 +70,8 @@ The USB-C socket sticks out just 0.6 mm past the charging board. The rear wall n
 
 The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures just 22 × 18 mm. A grid of raised bridges lets the controller and microSD breakout share the space. The cable ties run through the bridges, hidden inside the case. The front takes full-size MX switches.
 
+On the first light test, the knob hid part of each glowing patch and the edges looked fuzzy. The new black divider has eight curved slots just outside the knob. Each chamber takes an optional clear insert so you can compare the light with and without a diffuser.
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.

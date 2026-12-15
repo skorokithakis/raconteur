@@ -4,7 +4,7 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 ## Upright enclosure
 
-Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and twelve individual STL files to `upright/`. Open the GLB to rotate the assembly. It shows the ring switched off. The switches, fasteners and electronics are omitted.
+Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and thirteen individual STL files to `upright/`. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
 
 The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
 
@@ -48,7 +48,13 @@ The clearance check uses the measured bare board and a centred, rounded socket w
 
 The [ring concept](concepts/r01-ring.png) shows the light on. The unmarked knob turns indefinitely. Turning it should fade the volume display in, and a brief pause should fade it out.
 
-Eight positions at 60 lights per metre give a nominal strip backing diameter of 42.4 mm. The strip stands on edge with the lights facing inward. Route the ends through the rear notch. The measured NeoPixel strip is 10 mm wide, so it stands about 3 mm below the lid and the divider reaches 10.6 mm below the skin to hold it. A 1.2 mm wall on the divider continues the channel's outer wall behind that lower edge, so light can't leak out under the lid. The channel stays 8 mm wide radially. Check package clearance and minimum bend radius before fitting. The removable black PLA ribs reach the underside of the lid to separate the segments.
+The first light test showed a halo and the knob hid part of the glow. The strip also sat loose in the 0.9 mm gap. It measures 10 mm wide and 0.5 mm thick between lights. The new ribs leave a nominal 0.6 mm gap against the lid channel.
+
+Print `divider.stl` in black PLA, solid floor down. The floor supports the strip and blocks light below it. Check the bridges over the open chambers before fitting the inserts. The 0.8 mm roof sits against the lid. Its eight curved slots measure about 8 × 2.4 mm and start 2.5 mm beyond the knob.
+
+Print one `diffuser.stl` in clear PETG first. Slide it inward from the rim, narrow end first, with the recess facing out and the thinner edge above the recess towards the slots. The model allows 0.25 mm on each side and at the top and bottom. The recess is nominally 7 × 7 mm and 2.6 mm deep at the centre. Check it against the actual light package before printing more.
+
+Fit the inserts before wrapping the strip around the ribs. Stand the strip on edge with the lights facing into the recesses. The backing follows a nominal 42.4 mm diameter. Check the bend and guide the leads through the rear notch. Hold the strip in place as you fit the divider to the lid.
 
 The ring diameter fixes the strip density: 8 lights need a 60 per metre strip and 16 need 120 per metre. The first light test uses 4 NeoPixels from a 30 per metre strip, which land in every other segment of the unchanged divider. A non-addressable 12 V RGB strip can't light single segments.
 
@@ -175,7 +181,7 @@ This section records where the upright design stands, so work can resume without
 - **Split:** a plan-view U shell (back, both sides, all four rounded corners), a flat full-height front, a flat lid and a flat base. The front shows only two straight vertical seams where the flat face meets the corners, and keeps four visible corner screws for the look. Rejected: an inset front panel with a seam all round it, an open-front box, a bottom service panel, and a three-piece top/middle/bottom split.
 - **Front:** 77 mm grille on the left, three full-size plate-mount MX switches (previous, orange play/pause, next) on the right, "Raconteur" debossed 0.6 mm (raised lettering was tried and reverted), "R-01" recessed.
 - **Lid:** flush reader with marks and a 32 mm puck seat, and an unmarked knurled orange dial. The EC11 turns indefinitely, so the dial has no pointer or scale.
-- **Volume display:** eight segments of a 60 LEDs/m strip (or 16 of a 120 LEDs/m strip) wrapped round the dial, shining through a 1.0 mm skin, separated by a removable black PLA divider. Hidden when idle; fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
+- **Volume display:** eight lights at 60 LEDs/m behind a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
@@ -202,7 +208,7 @@ This section records where the upright design stands, so work can resume without
 
 ## Unknowns and outstanding work
 
-- Test the light divider, diffuser thickness and strip bend.
+- Compare two lit chambers with and without a wedge. Check the halo, idle visibility, strip fit and package clearance.
 - Test PN532 read range through the printed parts before designing a reader mount.
 - Validate the ESP32-C3 SuperMini pin assignments and test firmware on hardware. Choose and validate the PN532 module, EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
