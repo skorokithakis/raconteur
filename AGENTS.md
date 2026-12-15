@@ -16,7 +16,7 @@ Guidance for agents working in this repository.
 - Keep `README.md` attractive and product-focused. Put detailed history, dimensions, printing and assembly, hardware plans, unknowns, and safety in `PROJECT.md`, and refer to it from the README.
 - Distinguish nominal model dimensions from measurements and tested fits. The hidden indicator needs a physical test.
 - Describe playback as intended, not functional. The PN532 reader would read tags, and controller firmware would map tag IDs to tracks. The current model has no audio electronics or firmware, its controls are cosmetic, and the puck only has a recess for an optional tag.
-- The speaker depth is still a 35 mm placeholder. Trial-fit its 60 mm square mounting pattern before finalising the bosses.
+- Nothing sits behind the speaker, so its unmeasured depth doesn't constrain the layout. Trial-fit its 60 mm square mounting pattern before finalising the bosses.
 - Mention that this is an adult-only prototype with small detachable parts.
 - Update the docs whenever the design, model, renders, or plans change.
 - Do not reference concept image paths that do not exist.

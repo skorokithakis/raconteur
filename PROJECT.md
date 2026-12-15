@@ -15,7 +15,7 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
 1. Print the U-shaped shell upright. It carries the back, sides and all four rounded corners. Check the rear USB-C opening and charging light against the actual charger before mounting anything.
 2. Print the full-height front **face down**, with the speaker bosses pointing up. The Raconteur lettering sits 0.6 mm below the surface, leaving 2.4 mm of solid plastic behind it. R-01 stays recessed by 0.8 mm.
 
-   The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Check its depth including the magnet against the **35 mm placeholder**. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
+   The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Nothing sits behind the speaker: there's about 43 mm to the battery holder at its lower edge and more than 100 mm to the rear wall behind its centre, so its depth doesn't constrain the layout. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
 4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
 5. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell into place before fitting the battery holder.
@@ -29,9 +29,9 @@ The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips 
 
 The right side has six rows of five raised bridges. Rows are 10 mm apart and bridges are 10.5 mm apart within each row. For the 22 × 18 mm ESP32, try the last two columns in rows 4 and 5, counting from the front left. Run one tie sideways through both bridges in each row. Place the board on top with its long axis running front to back.
 
-Use the other rows for the microSD breakout or other small boards. Leave room to slide the card out and keep ties off connectors, components and the antenna. Check underneath each board and add insulating spacers if solder joints or pins would bear on the floor. The breakout footprint hasn't been measured.
+Use the other rows for the microSD breakout or other small boards. Its size doesn't matter: tie it to whichever bridges suit. Leave room to slide the card out and keep ties off connectors, components and the antenna. Check underneath each board and add insulating spacers if solder joints or pins would bear on the floor. The breakout footprint hasn't been measured.
 
-Start with 2.5 mm wide ties. The tunnels are 3.8 mm wide and 2.2 mm high, with a 1.6 mm roof. Check that the slicer bridges the short gap without adding support inside. All straps stay above the solid floor.
+Start with 2.5 mm wide ties. The tunnels are 3.8 mm wide and 2.2 mm high, with a 1.6 mm roof. A 1.2 mm fillet joins each bridge to the floor and a 0.6 mm fillet rounds the corners under the roof, because the tie pulls the roof upwards and loads the walls across their layer lines. Check that the slicer bridges the short gap without adding support inside. All straps stay above the solid floor.
 
 ### Charging board
 
@@ -138,7 +138,7 @@ This section records where the upright design stands, so work can resume without
 
 ### Measured parts
 
-- **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured (35 mm placeholder).
+- **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured, but nothing sits behind it, so it doesn't matter.
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
 - **ESP32 board:** 22 × 18 mm.
@@ -146,9 +146,8 @@ This section records where the upright design stands, so work can resume without
 
 ### Open questions
 
-- Speaker depth including the magnet.
-- microSD breakout footprint, and which amplifier board is on hand.
-- PN532 board fit and read range through the lid.
+- Which amplifier board is on hand.
+- The PN532 board hasn't arrived. Its 42.7 × 40.4 mm pocket in the lid is a nominal size; measure the board and check read range through the lid when it does.
 - Light bleed between segments and visibility when idle. Test before printing the whole lid.
 - Nothing has been printed. All clearances in `cube.py` are nominal until trial-fitted.
 

@@ -23,7 +23,7 @@ The charger dimensions are measured; clearances are provisional. Nothing
 has been printed or fit-tested. The model omits hardware and wiring.
 The speaker is a physical part, not a printed one; the front panel
 only provides its full 77 mm perforated field, the 60 mm square pilot bosses
-and the 35 mm clear depth.
+and clear space behind it.
 
 The lid has no broad reader recess. Its only deep top-face depression is the
 32 mm puck seat; the reader marks and the encoder land are shallow engraving.
@@ -152,6 +152,8 @@ ESP32_LENGTH = 22.0
 TIE_CHANNEL_WIDTH = 3.8
 TIE_CHANNEL_HEIGHT = 2.2
 BRIDGE_WALL = 1.6
+BRIDGE_FOOT_FILLET = 1.2
+BRIDGE_ROOF_FILLET = 0.6
 BRIDGE_TOP = BOTTOM_THICKNESS + TIE_CHANNEL_HEIGHT + BRIDGE_WALL
 BOARD_COLUMNS = (20.0, 30.5, 41.0, 51.5, 62.0)
 BOARD_ROWS = (-32.0, -22.0, -12.0, -2.0, 8.0, 18.0)
@@ -202,6 +204,14 @@ def cylinder_z(radius: float, z0: float, z1: float, x: float, y: float) -> cq.Wo
     return cq.Workplane(
         obj=cq.Solid.makeCylinder(
             radius, abs(z1 - z0), Vector(x, y, min(z0, z1)), Vector(0, 0, 1)
+        )
+    )
+
+
+def cylinder_x(radius: float, x0: float, x1: float, y: float, z: float) -> cq.Workplane:
+    return cq.Workplane(
+        obj=cq.Solid.makeCylinder(
+            radius, abs(x1 - x0), Vector(min(x0, x1), y, z), Vector(1, 0, 0)
         )
     )
 
@@ -685,16 +695,49 @@ def tie_bridge(length: float) -> cq.Workplane:
     bridge = block(
         -end, end, -half - BRIDGE_WALL, half + BRIDGE_WALL, BOTTOM_THICKNESS, BRIDGE_TOP
     )
-    return bridge.cut(
-        block(
-            -end - 1,
-            end + 1,
-            -half,
-            half,
-            BOTTOM_THICKNESS - 1,
-            BOTTOM_THICKNESS + TIE_CHANNEL_HEIGHT,
-        )
+    tunnel_top = BOTTOM_THICKNESS + TIE_CHANNEL_HEIGHT
+    bridge = bridge.cut(
+        block(-end - 1, end + 1, -half, half, BOTTOM_THICKNESS - 1, tunnel_top)
     )
+    # The tie pulls the roof upwards, which loads the walls across their
+    # layer lines. Fillets at the floor and under the roof spread that load
+    # away from the sharp corners where a crack would otherwise start.
+    outer = half + BRIDGE_WALL
+    for side in (-1, 1):
+        foot = block(
+            -end,
+            end,
+            side * outer,
+            side * (outer + BRIDGE_FOOT_FILLET),
+            BOTTOM_THICKNESS,
+            BOTTOM_THICKNESS + BRIDGE_FOOT_FILLET,
+        ).cut(
+            cylinder_x(
+                BRIDGE_FOOT_FILLET,
+                -end - 1,
+                end + 1,
+                side * (outer + BRIDGE_FOOT_FILLET),
+                BOTTOM_THICKNESS + BRIDGE_FOOT_FILLET,
+            )
+        )
+        corner = block(
+            -end,
+            end,
+            side * (half - BRIDGE_ROOF_FILLET),
+            side * half,
+            tunnel_top - BRIDGE_ROOF_FILLET,
+            tunnel_top,
+        ).cut(
+            cylinder_x(
+                BRIDGE_ROOF_FILLET,
+                -end - 1,
+                end + 1,
+                side * (half - BRIDGE_ROOF_FILLET),
+                tunnel_top - BRIDGE_ROOF_FILLET,
+            )
+        )
+        bridge = bridge.union(foot).union(corner)
+    return bridge
 
 
 def tie_mounts() -> cq.Compound:
