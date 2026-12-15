@@ -77,6 +77,7 @@ float approach(float current, float target, float step) {
 
 void changeLevel(int direction, uint32_t now_millis) {
   if (muted) {
+    Serial.printf("turn %+d ignored, muted\n", direction);
     return;
   }
   level += direction;
@@ -88,6 +89,10 @@ void changeLevel(int direction, uint32_t now_millis) {
   }
   awake = true;
   last_turn_millis = now_millis;
+  // The step is printed even when the level is already at a limit, so a turn
+  // that changes nothing still shows that the encoder was read.
+  Serial.printf("turn %+d, level %d/%d\n", direction, level,
+                static_cast<int>(LED_COUNT));
 }
 
 void pollEncoder(uint32_t now_millis) {
@@ -129,6 +134,7 @@ void toggleMute(uint32_t now_millis) {
   if (!muted) {
     last_turn_millis = now_millis;
   }
+  Serial.println(muted ? "push, muted" : "push, unmuted");
 }
 
 void pollSwitch(uint32_t now_millis) {
@@ -187,6 +193,11 @@ void updateLeds(float step) {
 }  // namespace
 
 void setup() {
+  // The serial log reports every step, push and timeout, so the encoder and
+  // switch can be checked without the strip connected. The speed must match
+  // monitor_speed in platformio.ini.
+  Serial.begin(115200);
+
   pinMode(ENCODER_A_PIN, INPUT_PULLUP);
   pinMode(ENCODER_B_PIN, INPUT_PULLUP);
   pinMode(PUSH_SWITCH_PIN, INPUT_PULLUP);
@@ -202,6 +213,12 @@ void setup() {
   strip.show();
 
   last_led_update_micros = micros();
+
+  Serial.printf(
+      "\nraconteur ring test: encoder A %d, B %d, switch %d, strip %d, "
+      "level %d/%d\n",
+      ENCODER_A_PIN, ENCODER_B_PIN, PUSH_SWITCH_PIN, NEOPIXEL_PIN, level,
+      static_cast<int>(LED_COUNT));
 }
 
 void loop() {
@@ -212,6 +229,7 @@ void loop() {
   if (awake && !muted &&
       now_millis - last_turn_millis >= RING_TIMEOUT_MILLIS) {
     awake = false;
+    Serial.println("ring asleep");
   }
 
   const uint32_t now_micros = micros();

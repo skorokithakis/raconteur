@@ -153,7 +153,8 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 - The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
-- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board, and has not been tested on hardware.
+- The firmware prints every step, push and ring timeout on the serial port at 115200 baud, so the encoder and switch can be checked without the strip. Read it with `pio device monitor -e lolin32` in `firmware/`.
+- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board. It has been flashed to the bench board, where it boots and prints its start line. The encoder, switch and strip are not yet verified, and nothing has run on the ESP32-C3 SuperMini.
 
 ## Project history
 
