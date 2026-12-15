@@ -147,11 +147,11 @@ DIAL_RADIUS = 15.0
 # first 17 mm dial: with the switch clicked, the skirt still stood 2.0 mm above
 # the lid. That is about 1.7 mm more than predicted from an earlier measurement
 # of the first dial, so the model now places the dial from this one. The skirt
-# grows downwards by another 1.6 mm, which leaves about 0.4 mm when clicked.
+# grows downwards by another 1.4 mm, which leaves about 0.6 mm when clicked.
 DIAL_CLICK_TRAVEL = 0.5
 DIAL_MEASURED_CLICKED_GAP = 2.0
 PRINTED_DIAL_SKIRT_EXTENSION = 1.6
-DIAL_SKIRT_EXTENSION = PRINTED_DIAL_SKIRT_EXTENSION + 1.6
+DIAL_SKIRT_EXTENSION = PRINTED_DIAL_SKIRT_EXTENSION + 1.4
 # Height of the 17 mm dial's base above the lid with the switch at rest.
 DIAL_BASE_HEIGHT = (
     DIAL_MEASURED_CLICKED_GAP + DIAL_CLICK_TRAVEL + PRINTED_DIAL_SKIRT_EXTENSION

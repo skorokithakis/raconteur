@@ -23,7 +23,7 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
 
 ### Encoder and base mounts
 
-Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2.4 mm seat. The lid face has no recess round the encoder, because the dial hides it and it was hard to print face down. Fit the washer and M7 nut from above, on the flat lid face, before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. On the first print the shaft held the 17 mm dial 2.4 mm above the lid, so the second dial's skirt reached 1.6 mm lower. On that 18.6 mm dial, the skirt still stood 2.0 mm above the lid with the switch clicked. The skirt now reaches another 1.6 mm lower, a 20.2 mm dial, which should leave about 0.9 mm at rest and 0.4 mm when clicked. Check that the switch clicks before the dial touches the lid.
+Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2.4 mm seat. The lid face has no recess round the encoder, because the dial hides it and it was hard to print face down. Fit the washer and M7 nut from above, on the flat lid face, before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. On the first print the shaft held the 17 mm dial 2.4 mm above the lid, so the second dial's skirt reached 1.6 mm lower. On that 18.6 mm dial, the skirt still stood 2.0 mm above the lid with the switch clicked. The skirt now reaches another 1.4 mm lower, a 20.0 mm dial, which should leave about 1.1 mm at rest and 0.6 mm when clicked. Check that the switch clicks before the dial touches the lid.
 
 The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips and separate side stops. Thread one tie through each runner from front to back and loop it over the holder. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
@@ -195,7 +195,7 @@ This section records where the upright design stands, so work can resume without
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
 - **ESP32 board:** ESP32-C3 SuperMini, 22 × 18 mm.
-- **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.2 mm dial should leave about 0.4 mm.
+- **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.0 mm dial should leave about 0.6 mm.
 - **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
 
 ### Open questions
