@@ -68,7 +68,7 @@ The current version recesses the lettering by 0.6 mm instead. That lets the fron
 
 The USB-C socket sticks out just 0.6 mm past the charging board. The rear wall now has a pocket for the board edge, and a removable bracket holds the board on two rails on the base. The small round window beside the socket is for the charging light.
 
-The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures just 22 × 18 mm. A grid of slots lets the controller and microSD breakout share the space. The cable ties run in grooves underneath so the base can sit flat. The front takes full-size MX switches.
+The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures just 22 × 18 mm. A grid of raised bridges lets the controller and microSD breakout share the space. The cable ties run through the bridges, hidden inside the case. The front takes full-size MX switches.
 
 ## Status
 

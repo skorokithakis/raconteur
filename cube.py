@@ -13,7 +13,7 @@ The enclosure prints as four solids:
   full grille, the labels, the MX cutouts and the speaker pilot bosses;
 * the flat top plate with the flush reader marks, the puck seat, the encoder
   and the hidden LED channel;
-* the bottom plate with a battery holder recess and charger rails.
+* the bottom plate with raised tie bridges and charger rails.
 
 Four M3 through bolts enter from below, pass through clearance channels in
 the U shell's corner posts and thread into inserts in the top plate. Four
@@ -145,15 +145,15 @@ HOLDER_WIDTH = 78.0
 HOLDER_DEPTH = 41.0
 HOLDER_HEIGHT = 26.0
 HOLDER_CLEARANCE = 0.4
-HOLDER_POCKET_DEPTH = 1.0
 HOLDER_POCKET_CENTER_X = -25.0
 HOLDER_POCKET_FRONT = -11.0
 ESP32_WIDTH = 18.0
 ESP32_LENGTH = 22.0
-TIE_CHANNEL_WIDTH = 3.6
-TIE_CHANNEL_DEPTH = 1.4
-TIE_SLOT_LENGTH = 2.4
-BOARD_COLUMNS = (20.0, 31.2, 42.4, 53.6, 64.8)
+TIE_CHANNEL_WIDTH = 3.8
+TIE_CHANNEL_HEIGHT = 2.2
+BRIDGE_WALL = 1.6
+BRIDGE_TOP = BOTTOM_THICKNESS + TIE_CHANNEL_HEIGHT + BRIDGE_WALL
+BOARD_COLUMNS = (20.0, 30.5, 41.0, 51.5, 62.0)
 BOARD_ROWS = (-32.0, -22.0, -12.0, -2.0, 8.0, 18.0)
 
 USB_C_CENTER_X = 25.0
@@ -677,56 +677,68 @@ def light_guide() -> cq.Workplane:
     return collector.union(lens)
 
 
-def tie_path(
-    x: float, y: float, slots: tuple[float, ...], across: bool
-) -> cq.Workplane:
-    # Only the strap crosses the underside. Keep the locking head inside
-    # the case so the bottom can rest flat on a table.
+def tie_bridge(length: float) -> cq.Workplane:
+    # The roof bridges only the width of the strap, even on the long
+    # battery runners. The entire floor stays solid under the strap.
     half = TIE_CHANNEL_WIDTH / 2
-    radius = TIE_SLOT_LENGTH / 2
-    path = block(
-        -half, half, slots[0] - radius, slots[-1] + radius, -1, TIE_CHANNEL_DEPTH
+    end = length / 2
+    bridge = block(
+        -end, end, -half - BRIDGE_WALL, half + BRIDGE_WALL, BOTTOM_THICKNESS, BRIDGE_TOP
     )
-    for position in slots:
-        path = path.union(
+    return bridge.cut(
+        block(
+            -end - 1,
+            end + 1,
+            -half,
+            half,
+            BOTTOM_THICKNESS - 1,
+            BOTTOM_THICKNESS + TIE_CHANNEL_HEIGHT,
+        )
+    )
+
+
+def tie_mounts() -> cq.Compound:
+    bridge = tie_bridge(6)
+    mounts = [
+        bridge.val().translate((x, y, 0)) for x in BOARD_COLUMNS for y in BOARD_ROWS
+    ]
+    # End lips locate the holder front to back without obstructing the
+    # tunnel mouths. The two side stops prevent it sliding along its length.
+    end = HOLDER_DEPTH / 2 + HOLDER_CLEARANCE
+    runner = tie_bridge(2 * (end + BRIDGE_WALL))
+    for side in (-1, 1):
+        runner = runner.union(
             block(
-                -half,
-                half,
-                position - radius,
-                position + radius,
-                -1,
-                BOTTOM_THICKNESS + 1,
+                side * end,
+                side * (end + BRIDGE_WALL),
+                -3.5,
+                3.5,
+                BRIDGE_TOP,
+                BRIDGE_TOP + 1.5,
             )
         )
-    if across:
-        path = path.rotate((0, 0, 0), (0, 0, 1), -90)
-    return path.translate((x, y, 0))
+    runner = runner.rotate((0, 0, 0), (0, 0, 1), 90)
+    y = HOLDER_POCKET_FRONT + HOLDER_DEPTH / 2
+    for side in (-1, 1):
+        x = HOLDER_POCKET_CENTER_X + side * HOLDER_WIDTH / 4
+        mounts.append(runner.val().translate((x, y, 0)))
+        edge = HOLDER_POCKET_CENTER_X + side * (HOLDER_WIDTH / 2 + HOLDER_CLEARANCE)
+        mounts.append(
+            block(
+                edge,
+                edge + side * BRIDGE_WALL,
+                y - 4,
+                y + 4,
+                BOTTOM_THICKNESS,
+                BRIDGE_TOP + 1.5,
+            ).val()
+        )
+    return cq.Compound.makeCompound(mounts)
 
 
 def bottom_plate() -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, 0.0, BOTTOM_THICKNESS, CORNER_RADIUS)
-    holder = block(
-        HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2 - HOLDER_CLEARANCE,
-        HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2 + HOLDER_CLEARANCE,
-        HOLDER_POCKET_FRONT - HOLDER_CLEARANCE,
-        HOLDER_POCKET_FRONT + HOLDER_DEPTH + HOLDER_CLEARANCE,
-        BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH,
-        BOTTOM_THICKNESS + 0.1,
-    )
-    body = body.cut(holder)
-    tie_offset = HOLDER_DEPTH / 2 + 1 + TIE_SLOT_LENGTH / 2
-    for side in (-1, 1):
-        body = body.cut(
-            tie_path(
-                HOLDER_POCKET_CENTER_X + side * HOLDER_WIDTH / 4,
-                HOLDER_POCKET_FRONT + HOLDER_DEPTH / 2,
-                (-tie_offset, tie_offset),
-                across=False,
-            )
-        )
-    # A continuous groove lets any pair of slots in a row share a tie.
-    for y in BOARD_ROWS:
-        body = body.cut(tie_path(0, y, BOARD_COLUMNS, across=True))
+    body = body.union(tie_mounts())
     for x in (CHANNEL_X, -CHANNEL_X):
         for y in CHANNEL_Y:
             body = body.cut(
@@ -892,8 +904,7 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         FRONT_Y + FRONT_THICKNESS + SPEAKER_BOSS_HEIGHT + SPEAKER_RESERVE_DEPTH
         <= HOLDER_POCKET_FRONT
     ), "the holder pocket enters the speaker reserve"
-    assert BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH - TIE_CHANNEL_DEPTH >= 1.5
-    holder_floor = BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH
+    holder_floor = BRIDGE_TOP
     holder = block(
         HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2,
         HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2,
@@ -903,12 +914,12 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         holder_floor + HOLDER_HEIGHT,
     )
     # Check one possible controller placement without prescribing the breakout size.
-    left, right = BOARD_COLUMNS[-3], BOARD_COLUMNS[-1]
+    left, right = BOARD_COLUMNS[-2:]
     x = (left + right) / 2
     y = (BOARD_ROWS[-3] + BOARD_ROWS[-2]) / 2
-    assert right - left - TIE_SLOT_LENGTH > ESP32_WIDTH
+    assert right - left < ESP32_WIDTH
     assert BOARD_ROWS[-2] - BOARD_ROWS[-3] < ESP32_LENGTH
-    seat = BOTTOM_THICKNESS
+    seat = BRIDGE_TOP
     controller = block(
         x - ESP32_WIDTH / 2,
         x + ESP32_WIDTH / 2,

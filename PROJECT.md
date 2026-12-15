@@ -18,20 +18,20 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Check its depth including the magnet against the **35 mm placeholder**. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
 4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
-5. Install the charger and slide the shell into place before fitting the battery holder. Feed the ties through the base while it's still accessible. See below for the mounting details.
+5. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell into place before fitting the battery holder.
 6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
 
 ### Encoder and base mounts
 
 Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. The knob must still depress without hitting the nut or lid.
 
-The measured 78 × 41 × 26 mm holder sits in a 78.8 × 41.8 mm recess, 1 mm deep. Two ties run across its short dimension. Keep the ties clear of the contacts and check that the cells themselves stay seated.
+The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips and separate side stops. Thread one tie through each runner from front to back and loop it over the holder. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
-The right side of the base has six rows of five slots. Pick any two slots in a row to fit a board. Rows are 10 mm apart and slots are 11.2 mm apart within each row. The measured ESP32 is 22 × 18 mm. With its long axis running front to back, try columns 3 and 5 in rows 4 and 5, counting from the front left of the grid. That leaves 20 mm between the inner edges of the slots.
+The right side has six rows of five raised bridges. Rows are 10 mm apart and bridges are 10.5 mm apart within each row. For the 22 × 18 mm ESP32, try the last two columns in rows 4 and 5, counting from the front left. Run one tie sideways through both bridges in each row. Place the board on top with its long axis running front to back.
 
 Use the other rows for the microSD breakout or other small boards. Leave room to slide the card out and keep ties off connectors, components and the antenna. Check underneath each board and add insulating spacers if solder joints or pins would bear on the floor. The breakout footprint hasn't been measured.
 
-Start with 2.5 mm wide ties. The underside channels are 3.6 mm wide and 1.4 mm deep. Keep the locking heads inside and check that the base lies flat.
+Start with 2.5 mm wide ties. The tunnels are 3.8 mm wide and 2.2 mm high, with a 1.6 mm roof. Check that the slicer bridges the short gap without adding support inside. All straps stay above the solid floor.
 
 ### Charging board
 
@@ -118,6 +118,39 @@ These are plans, not fitted or validated hardware. No wiring, pin assignments, o
 3. **Robot-free deck model.** The robot figure was removed and the CAD kept a simple puck. The stage became a flat reader platform, and the original dimensions, print orientation, and five-step assembly instructions were documented around the puck-based model. The puck only has a recess for an optional tag.
 4. **Deck fit and the thicker case.** The deck body is 192 × 92 × 29.6 mm with about 23.6 mm of internal height. About 22.4 mm is available under the stage, against a nominal 22 mm holder estimate; that estimate is not confirmed. The deck render proposes a thicker case, but the CAD has not been changed and no thicker-case dimensions exist.
 5. **Return to the upright player.** The [early cube](concepts/fox-alternative.png) lost the fox. The full-height front replaced the inset panel, and the ring replaced the five bars.
+
+## Handoff
+
+This section records where the upright design stands, so work can resume without the earlier conversation (Linear SYM-501).
+
+### Agreed decisions
+
+- **Tool:** CadQuery, in `cube.py`. SolidCraft was considered and dropped in favour of CadQuery with interactive GLB previews. `model.py` (the deck) stays untouched.
+- **Shape:** the original wider-than-tall rounded rectangle with tight corner radii, not an equal-sided cube. Generated mockups should use `concepts/fox-alternative.png` as a strict geometry reference.
+- **Split:** a plan-view U shell (back, both sides, all four rounded corners), a flat full-height front, a flat lid and a flat base. The front shows only two straight vertical seams where the flat face meets the corners, and keeps four visible corner screws for the look. Rejected: an inset front panel with a seam all round it, an open-front box, a bottom service panel, and a three-piece top/middle/bottom split.
+- **Front:** 77 mm grille on the left, three full-size plate-mount MX switches (previous, orange play/pause, next) on the right, "Raconteur" debossed 0.6 mm (raised lettering was tried and reverted), "R-01" recessed.
+- **Lid:** flush reader with marks and a 32 mm puck seat, and an unmarked knurled orange dial. The EC11 turns indefinitely, so the dial has no pointer or scale.
+- **Volume display:** eight segments of the 60 LEDs/m strip wrapped round the dial, shining through a 0.4 mm skin, separated by a removable black PLA divider. Hidden when idle; fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
+- **Rear:** USB-C opening and a charging light only. No headphone jack.
+- **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
+- **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
+- **Materials:** exterior in white or silver PLA (undecided), black PLA for the divider.
+
+### Measured parts
+
+- **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured (35 mm placeholder).
+- **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
+- **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
+- **ESP32 board:** 22 × 18 mm.
+- **EC11:** bare encoder with a threaded bushing and nut. Body width and shaft length are nominal.
+
+### Open questions
+
+- Speaker depth including the magnet.
+- microSD breakout footprint, and which amplifier board is on hand.
+- PN532 board fit and read range through the lid.
+- Light bleed between segments and visibility when idle. Test before printing the whole lid.
+- Nothing has been printed. All clearances in `cube.py` are nominal until trial-fitted.
 
 ## Unknowns and outstanding work
 
