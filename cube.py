@@ -26,7 +26,7 @@ only provides its full 77 mm perforated field, the 60 mm square pilot bosses
 and clear space behind it.
 
 The lid has no broad reader recess. Its only deep top-face depression is the
-32 mm puck seat; the reader marks and the encoder land are shallow engraving.
+32 mm puck seat; the reader marks are shallow engraving.
 If the lid is printed top face down, the puck seat needs local support or
 bridging; the PN532 and LED pockets then open upwards. Printing it top face
 up instead needs support under those underside pockets. The U shell's local
@@ -110,11 +110,13 @@ ENCODER_HOLE_DIAMETER = 7.2
 # The nut clamps the lid; the two parallel flats take the turning load.
 ENCODER_BODY_WIDTH = 12.0
 ENCODER_SIDE_CLEARANCE = 0.3
-ENCODER_PANEL_THICKNESS = 2.0
-ENCODER_LAND_DIAMETER = 15.0
-ENCODER_LAND_DEPTH = 0.4
+# The lid face has no recess round the encoder. The dial hides it, and printed
+# face down it needed a 15 mm bridge. The seat is 2.4 mm thick so the encoder
+# body stays where the old 0.4 mm recess over a 2 mm seat put it, and the
+# measured dial height still holds. Only the nut sits 0.4 mm higher.
+ENCODER_PANEL_THICKNESS = 2.4
 ENCODER_PANEL_LAND_DIAMETER = 20.0
-ENCODER_SEAT_Z = HEIGHT - ENCODER_LAND_DEPTH - ENCODER_PANEL_THICKNESS
+ENCODER_SEAT_Z = HEIGHT - ENCODER_PANEL_THICKNESS
 LED_STRIP_PITCH = 1000.0 / 60.0
 # Measured: the NeoPixel strip is 10 mm wide. It stands on edge, so its width
 # sets how far the divider reaches below the lid. The channel keeps its 8 mm
@@ -131,12 +133,20 @@ LED_CHANNEL_INNER_DIAMETER = LED_MASTER_RING_DIAMETER - 2 * LED_CHANNEL_WIDTH
 # test print showed the channel walls as a dark line through the skin, and
 # without the divider fitted the skin alone holds the encoder island.
 LED_FACE_THICKNESS = 1.0
-# Measured on a printed dial: the shaft left 2.4 mm under a 17 mm dial. The
-# skirt grows downwards by the difference so the top stays put, and the gap
-# leaves about 0.3 mm past the EC11 click, which needs roughly 0.5 mm.
-DIAL_MEASURED_GAP = 2.4
-DIAL_GAP = 0.8
-DIAL_SKIRT_EXTENSION = DIAL_MEASURED_GAP - DIAL_GAP
+# Measured on the printed 18.6 mm dial, whose skirt reached 1.6 mm below the
+# first 17 mm dial: with the switch clicked, the skirt still stood 2.0 mm above
+# the lid. That is about 1.7 mm more than predicted from an earlier measurement
+# of the first dial, so the model now places the dial from this one. The skirt
+# grows downwards by another 1.6 mm, which leaves about 0.4 mm when clicked.
+DIAL_CLICK_TRAVEL = 0.5
+DIAL_MEASURED_CLICKED_GAP = 2.0
+PRINTED_DIAL_SKIRT_EXTENSION = 1.6
+DIAL_SKIRT_EXTENSION = PRINTED_DIAL_SKIRT_EXTENSION + 1.6
+# Height of the 17 mm dial's base above the lid with the switch at rest.
+DIAL_BASE_HEIGHT = (
+    DIAL_MEASURED_CLICKED_GAP + DIAL_CLICK_TRAVEL + PRINTED_DIAL_SKIRT_EXTENSION
+)
+DIAL_GAP = DIAL_BASE_HEIGHT - DIAL_SKIRT_EXTENSION
 
 BUTTON_X = 41.0
 BUTTON_Z = (38.0, 66.0, 94.0)
@@ -553,15 +563,6 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
             ENCODER_XY[1],
         )
     )
-    body = body.cut(
-        cylinder_z(
-            ENCODER_LAND_DIAMETER / 2,
-            HEIGHT - ENCODER_LAND_DEPTH,
-            HEIGHT + 1.0,
-            ENCODER_XY[0],
-            ENCODER_XY[1],
-        )
-    )
     x, y = ENCODER_XY
     half = ENCODER_BODY_WIDTH / 2 + ENCODER_SIDE_CLEARANCE
     radius = ENCODER_PANEL_LAND_DIAMETER / 2
@@ -863,7 +864,7 @@ def dial() -> cq.Workplane:
     socket = cylinder_z(3.1, 0, 15, 0, 0).intersect(block(-4, 4, -4, 1.6, 0, 16))
     part = part.cut(socket).cut(cylinder_z(7.5, -drop - 1, 3, 0, 0))
     # The model places the dial where the measured shaft would hold it.
-    return part.translate((*ENCODER_XY, HEIGHT + DIAL_MEASURED_GAP))
+    return part.translate((*ENCODER_XY, HEIGHT + DIAL_BASE_HEIGHT))
 
 
 def keycap(direction: int) -> cq.Workplane:
@@ -962,14 +963,11 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
 
     reader_skin = TOP_THICKNESS - PUCK_SEAT_DEPTH - PN532_POCKET_DEPTH
     assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
-    assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT - ENCODER_LAND_DEPTH
+    assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT
     assert ENCODER_HOLE_DIAMETER < ENCODER_BODY_WIDTH
     assert ENCODER_BODY_WIDTH * math.sqrt(2) < ENCODER_PANEL_LAND_DIAMETER
     assert ENCODER_PANEL_LAND_DIAMETER / 2 + 2.0 < LED_CHANNEL_INNER_DIAMETER / 2, (
         "the encoder relief crowds the LED channel"
-    )
-    assert LED_CHANNEL_INNER_DIAMETER / 2 - ENCODER_LAND_DIAMETER / 2 >= 4.0, (
-        "the LED channel crowds the encoder land"
     )
     assert (
         FRONT_Y + FRONT_THICKNESS + SPEAKER_BOSS_HEIGHT + SPEAKER_RESERVE_DEPTH
@@ -1123,9 +1121,6 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
                         math.hypot(px - sx, pz - sz)
                         > (SCREW_HEAD_DIAMETER + SPEAKER_PILOT_BOSS_DIAMETER) / 2
                     ), "a speaker pilot boss and a front screw collide"
-    assert ENCODER_LAND_DIAMETER / 2 + 4.0 < LED_CHANNEL_INNER_DIAMETER / 2, (
-        "the encoder land crowds the LED channel"
-    )
     assert LED_STRIP_WIDTH > TOP_THICKNESS - LED_FACE_THICKNESS, (
         "the strip should stand proud of the top plate for the divider"
     )
@@ -1141,6 +1136,7 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         assert pressed.val().BoundingBox().ymax < FRONT_Y, name
     dial_gap = parts["dial"].val().BoundingBox().zmin - HEIGHT
     assert abs(dial_gap - DIAL_GAP) < 0.01, dial_gap
+    assert DIAL_GAP > DIAL_CLICK_TRAVEL, "the skirt lands before the switch clicks"
 
 
 def export(parts: dict[str, cq.Workplane]) -> None:
