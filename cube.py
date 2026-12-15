@@ -859,7 +859,10 @@ def divider() -> cq.Workplane:
     # Keep the outer edge open so each diffuser can slide in before the
     # strip wraps around the ribs. The floor supports the strip from below.
     wall = cylinder_z(MASK_BORE + MASK_WALL, floor, MASK_TOP, 0, 0)
-    roof = cylinder_z(MASK_RADIUS, MASK_CEILING, MASK_TOP, 0, 0)
+    # A print showed a sliver of light past the roof edge, so the roof alone
+    # is 0.1 mm larger in diameter for a snug fit against the strip. The ribs
+    # and diffusers keep the original radius so they still slide in.
+    roof = cylinder_z(MASK_RADIUS + 0.05, MASK_CEILING, MASK_TOP, 0, 0)
     mask = wall.union(roof).cut(cylinder_z(MASK_BORE, floor - 1, MASK_TOP + 1, 0, 0))
     half = MASK_WALL / 2
     rib = block(MASK_BORE + half, MASK_RADIUS, -half, half, floor, MASK_CEILING)

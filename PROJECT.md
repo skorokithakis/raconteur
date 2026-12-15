@@ -50,7 +50,7 @@ The [ring concept](concepts/r01-ring.png) shows the light on. The unmarked knob 
 
 The first light test showed a halo and the knob hid part of the glow. The strip also sat loose in the 0.9 mm gap. It measures 10 mm wide and 0.5 mm thick between lights. The new ribs leave a nominal 0.6 mm gap against the lid channel.
 
-Print `divider.stl` in black PLA, solid floor down. The floor supports the strip and blocks light below it. Check the bridges over the open chambers before fitting the inserts. The 0.8 mm roof sits against the lid. Its eight curved slots measure about 8 × 2.4 mm and start 2.5 mm beyond the knob.
+Print `divider.stl` in black PLA, solid floor down. The floor supports the strip and blocks light below it. Check the bridges over the open chambers before fitting the inserts. The 0.8 mm roof sits against the lid. A print let a sliver of light past the roof edge, so the roof now has 0.05 mm radial clearance to the strip, half of the earlier 0.1 mm. The new fit has not been printed yet. Its eight curved slots measure about 8 × 2.4 mm and start 2.5 mm beyond the knob.
 
 Print one `diffuser.stl` in clear PETG first. Slide it inward from the rim, narrow end first, with the recess facing out and the thinner edge above the recess towards the slots. The model allows 0.25 mm on each side and at the top and bottom. The recess is nominally 7 × 7 mm and 2.6 mm deep at the centre. Check it against the actual light package before printing more.
 
