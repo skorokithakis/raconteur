@@ -162,9 +162,10 @@ DIAL_BASE_HEIGHT = (
 DIAL_GAP = DIAL_BASE_HEIGHT - DIAL_SKIRT_EXTENSION
 # On the 20.0 mm dial the shaft tip stopped 0.8 mm short of the 15 mm socket
 # end, under a 2.0 mm cap. The top comes down 1.7 mm and the skirt stays: the
-# socket keeps 0.5 mm of air above the tip and the cap is 0.6 mm.
+# socket keeps 0.5 mm of air above the tip. On that print the shaft showed
+# through the 0.6 mm cap, so the top goes up 0.5 mm for a 1.1 mm cap.
 DIAL_SOCKET_DEPTH = 14.7
-DIAL_TOP_HEIGHT = DIAL_SOCKET_DEPTH + 0.6
+DIAL_TOP_HEIGHT = DIAL_SOCKET_DEPTH + 1.1
 
 BUTTON_X = 41.0
 BUTTON_Z = (38.0, 66.0, 94.0)
