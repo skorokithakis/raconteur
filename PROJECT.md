@@ -108,10 +108,10 @@ The horizontal deck went first because GPT produced a printable mockup of it, wh
 
 ## Hardware plans
 
-These are plans, not fitted or validated hardware. The controller pins below are assigned but not yet tested on a board.
+These are plans, not fitted or validated hardware. The ESP32-C3 SuperMini pins below are assigned but not yet tested on a board.
 
 - **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. This stays the planned enclosure board. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
-- **Bench board:** a Wemos ESP32 board, exact model unknown (classic ESP32-D0WDQ6, CP210x USB, 4 MB flash, 5 V header pin), built with PlatformIO's `lolin32` board setting. It is for bench testing the firmware, not the enclosure. Its pin assignments are not yet tested.
+- **Bench board:** a Wemos ESP32 board, exact model unknown (classic ESP32-D0WDQ6, CP210x USB, 4 MB flash, 5 V header pin), built with PlatformIO's `lolin32` board setting. It is for bench testing the firmware, not the enclosure.
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it is planned for the top; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Shaft length and fit with the printed dial and spindle are not validated.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
@@ -133,7 +133,7 @@ The assignments avoid GPIO 2, 8 and 9 (strapping, onboard LED and BOOT), 18 and 
 
 ### Bench board pin assignments
 
-Wemos ESP32 bench board. These assignments are not yet tested.
+Wemos ESP32 bench board. The encoder and switch pins were tested with the serial log. The strip pin is not yet tested.
 
 | Signal | GPIO | Notes |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
 - The firmware prints every step, push and ring timeout on the serial port at 115200 baud, so the encoder and switch can be checked without the strip. Read it with `pio device monitor -e lolin32` in `firmware/`.
-- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board. It has been flashed to the bench board, where it boots and prints its start line. The encoder, switch and strip are not yet verified, and nothing has run on the ESP32-C3 SuperMini.
+- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board. It has been flashed to the bench board, where the encoder and the push switch were checked with the serial log. One second after boot it prints a start line with its build time and pins. The strip is not yet connected or verified, and nothing has run on the ESP32-C3 SuperMini.
 
 ## Project history
 

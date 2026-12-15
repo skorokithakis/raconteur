@@ -10,6 +10,7 @@ constexpr uint16_t LED_COUNT = 4;
 constexpr uint32_t FADE_TIME_MILLIS = 150;
 constexpr uint32_t RING_TIMEOUT_MILLIS = 2000;
 constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
+constexpr uint32_t BANNER_DELAY_MILLIS = 1000;
 
 // Upper limit for each LED channel, 0-255. Lower it if the ring is too bright.
 constexpr uint8_t BRIGHTNESS_CAP = 64;
@@ -34,6 +35,7 @@ uint8_t last_blue[LED_COUNT] = {};
 int level = LED_COUNT / 2;
 bool muted = false;
 bool awake = false;
+bool banner_printed = false;
 
 uint32_t last_turn_millis = 0;
 uint32_t last_led_update_micros = 0;
@@ -75,9 +77,12 @@ float approach(float current, float target, float step) {
   return target;
 }
 
+// Lines end in a carriage return and a line feed, as Serial.println does,
+// because serial terminals such as tio don't return to the first column on a
+// line feed alone.
 void changeLevel(int direction, uint32_t now_millis) {
   if (muted) {
-    Serial.printf("turn %+d ignored, muted\n", direction);
+    Serial.printf("turn %+d ignored, muted\r\n", direction);
     return;
   }
   level += direction;
@@ -91,7 +96,7 @@ void changeLevel(int direction, uint32_t now_millis) {
   last_turn_millis = now_millis;
   // The step is printed even when the level is already at a limit, so a turn
   // that changes nothing still shows that the encoder was read.
-  Serial.printf("turn %+d, level %d/%d\n", direction, level,
+  Serial.printf("turn %+d, level %d/%d\r\n", direction, level,
                 static_cast<int>(LED_COUNT));
 }
 
@@ -213,16 +218,24 @@ void setup() {
   strip.show();
 
   last_led_update_micros = micros();
-
-  Serial.printf(
-      "\nraconteur ring test: encoder A %d, B %d, switch %d, strip %d, "
-      "level %d/%d\n",
-      ENCODER_A_PIN, ENCODER_B_PIN, PUSH_SWITCH_PIN, NEOPIXEL_PIN, level,
-      static_cast<int>(LED_COUNT));
 }
 
 void loop() {
   const uint32_t now_millis = millis();
+
+  // The banner waits a second so that a serial monitor that attaches after a
+  // reset still shows it. It is printed from the loop, not with a delay in
+  // setup, so the inputs are read during that second. The build time shows
+  // which build is on the board.
+  if (!banner_printed && now_millis >= BANNER_DELAY_MILLIS) {
+    banner_printed = true;
+    Serial.printf(
+        "\r\nraconteur ring test, built %s %s: encoder A %d, B %d, switch %d, "
+        "strip %d, level %d/%d\r\n",
+        __DATE__, __TIME__, ENCODER_A_PIN, ENCODER_B_PIN, PUSH_SWITCH_PIN,
+        NEOPIXEL_PIN, level, static_cast<int>(LED_COUNT));
+  }
+
   pollEncoder(now_millis);
   pollSwitch(now_millis);
 
