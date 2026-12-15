@@ -137,12 +137,12 @@ Wemos ESP32 bench board. These assignments are not yet tested.
 
 | Signal | GPIO | Notes |
 | --- | --- | --- |
-| Encoder A | 32 | Quadrature input with the internal pull-up enabled in firmware. |
-| Encoder B | 33 | Quadrature input with the internal pull-up enabled in firmware. |
+| Encoder A | 25 | Quadrature input with the internal pull-up enabled in firmware. |
+| Encoder B | 32 | Quadrature input with the internal pull-up enabled in firmware. |
 | Push switch | 27 | Internal pull-up, switch to ground, debounced in firmware. |
-| NeoPixel data | 25 | Strip powered from the board's 5 V pin. |
+| NeoPixel data | 33 | Strip powered from the board's 5 V pin. |
 
-All of these pins are plain outputs or have internal pull-ups, and none is a strapping or flash pin. GPIO 34–39 are input-only without pull-ups. GPIO 13 is not on this board's header. The strip and the board must share a ground. Both boards drive the strip's data line at 3.3 V, which many 5 V strips accept but some don't; if the ring stays dark or flickers, add a level shifter. Build and upload the bench firmware with `pio run -e lolin32 -t upload` in `firmware/`.
+The encoder pins were chosen to sit close together on the header. The encoder and switch pins have internal pull-ups and are RTC GPIOs, so they could wake the board from deep sleep if that is added later. None of the four is a strapping or flash pin. GPIO 34–39 are input-only without pull-ups, and GPIO 18, 19 and 23 can't wake the board. The strip and the board must share a ground. Both boards drive the strip's data line at 3.3 V, which many 5 V strips accept but some don't; if the ring stays dark or flickers, add a level shifter. Build and upload the bench firmware with `pio run -e lolin32 -t upload` in `firmware/`.
 
 ### Firmware status
 
