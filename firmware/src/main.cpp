@@ -7,9 +7,10 @@ namespace {
 // Four lights match the 30 per metre test strip; the 60 per metre ring has eight.
 constexpr uint16_t LED_COUNT = 4;
 
-constexpr uint32_t FADE_IN_TIME_MILLIS = 150;
-constexpr uint32_t FADE_OUT_TIME_MILLIS = 600;
-constexpr uint32_t RING_TIMEOUT_MILLIS = 2000;
+constexpr uint32_t FADE_TIME_MILLIS = 150;
+// The slower fade is only for the ring going dark after the timeout.
+constexpr uint32_t SLEEP_FADE_TIME_MILLIS = 600;
+constexpr uint32_t RING_TIMEOUT_MILLIS = 4000;
 constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
 constexpr uint32_t BANNER_DELAY_MILLIS = 1000;
 
@@ -160,19 +161,16 @@ void pollSwitch(uint32_t now_millis) {
 
 void updateLeds(float elapsed_micros) {
   const float scale = BRIGHTNESS_CAP / 255.0f;
-  const float fade_in_step = elapsed_micros / (FADE_IN_TIME_MILLIS * 1000.0f);
-  const float fade_out_step =
-      elapsed_micros / (FADE_OUT_TIME_MILLIS * 1000.0f);
+  // The ring is only asleep after the timeout, because a turn or a push wakes
+  // it. So every fade caused by the knob or the switch uses the fast time, and
+  // a turn during the slow fade brings the LEDs back at the fast time.
+  const float step =
+      elapsed_micros /
+      ((awake ? FADE_TIME_MILLIS : SLEEP_FADE_TIME_MILLIS) * 1000.0f);
   bool changed = false;
   for (uint16_t index = 0; index < LED_COUNT; ++index) {
     const bool orange_on =
         awake && !muted && index < static_cast<uint16_t>(level);
-    // The slow rate applies only to an LED that is going dark. An LED that
-    // stays lit and changes colour moves both colours at the fast rate, so
-    // the two always sum to full brightness or less. With one colour fading
-    // out slowly while the other fades in fast, the LED would flash brighter
-    // than the cap in the middle of the change.
-    const float step = (orange_on || muted) ? fade_in_step : fade_out_step;
     orange_brightness[index] =
         approach(orange_brightness[index], orange_on ? 1.0f : 0.0f, step);
     red_brightness[index] =
