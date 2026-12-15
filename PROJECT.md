@@ -60,7 +60,7 @@ The first test used the available 30 LEDs/m strip, with four lights in alternate
 
 The first print had a 0.4 mm skin, printed face down. The channel walls, which start directly on top of the skin, showed through as a dark line round the ring. The skin is now 1.0 mm. If the line still shows, the next option is to slope the edge of the channel roof so the skin thickens gradually.
 
-The encoder nut clamps an island of lid inside the ring, and above the channel only the skin joins it to the rest of the lid. The divider's lip supports the island from below and carries the push load to the lid through its two screw posts. Without the divider, the skin alone takes the push, so fit it before pressing hard.
+The encoder nut clamps an island of lid inside the ring, and above the channel only the skin joins it to the rest of the lid. The divider's lip supports the island from below and carries the push load to the lid through its two screw posts. The posts stop 0.8 mm short of the lid, so the divider's top seats first when the screws are tightened. Without the divider, the skin alone takes the push, so fit it before pressing hard.
 
 Try white and silver PLA before choosing the exterior. Light one chamber and check for bleed into the neighbours, visibility when idle and flex under the encoder push load. The continuous skin may spread light across the dividers.
 

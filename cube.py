@@ -142,6 +142,9 @@ MASK_CEILING = MASK_TOP - 0.8
 MASK_FLOOR = MASK_TOP - LED_STRIP_WIDTH - 0.6
 DIVIDER_POST_OFFSET = LED_MASTER_RING_DIAMETER / 2 + 4
 DIVIDER_POST_RADIUS = 3.0
+# The posts stop short of the lid so the mask top seats against the channel
+# ceiling first. Posts that reached the lid would hold the mask off it.
+DIVIDER_POST_TOP_GAP = 0.8
 DIAL_RADIUS = 15.0
 # Measured on the printed 18.6 mm dial, whose skirt reached 1.6 mm below the
 # first 17 mm dial: with the switch clicked, the skirt still stood 2.0 mm above
@@ -880,7 +883,8 @@ def divider() -> cq.Workplane:
         side = 1 if x > ENCODER_XY[0] else -1
         y = ENCODER_XY[1]
         part = part.union(block(x - side * 6, x + side * 3, y - 3, y + 3, base, floor))
-        part = part.union(cylinder_z(DIVIDER_POST_RADIUS, floor, SHELL_TOP, x, y))
+        post_top = SHELL_TOP - DIVIDER_POST_TOP_GAP
+        part = part.union(cylinder_z(DIVIDER_POST_RADIUS, floor, post_top, x, y))
         part = part.cut(cylinder_z(1.15, base - 1, SHELL_TOP + 1, x, y))
     return part
 
