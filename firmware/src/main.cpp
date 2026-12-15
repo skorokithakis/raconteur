@@ -7,6 +7,10 @@ namespace {
 // Four lights match the 30 per metre test strip; the 60 per metre ring has eight.
 constexpr uint16_t LED_COUNT = 4;
 
+// Set when the strip is fitted with its data input at the far end of the
+// level bar, so the lowest level lights the physically last LED.
+constexpr bool REVERSE_LEDS = true;
+
 constexpr uint32_t FADE_TIME_MILLIS = 150;
 // The slower fade is only for the ring going dark after the timeout.
 constexpr uint32_t SLEEP_FADE_TIME_MILLIS = 500;
@@ -15,7 +19,7 @@ constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
 constexpr uint32_t BANNER_DELAY_MILLIS = 1000;
 
 // Upper limit for each LED channel, 0-255. Lower it if the ring is too bright.
-constexpr uint8_t BRIGHTNESS_CAP = 64;
+constexpr uint8_t BRIGHTNESS_CAP = 255;
 
 struct Rgb {
   uint8_t red;
@@ -194,7 +198,8 @@ void updateLeds(float elapsed_micros) {
       last_red[index] = red;
       last_green[index] = green;
       last_blue[index] = blue;
-      strip.setPixelColor(index, red, green, blue);
+      strip.setPixelColor(REVERSE_LEDS ? LED_COUNT - 1 - index : index, red,
+                          green, blue);
       changed = true;
     }
   }
