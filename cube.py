@@ -157,6 +157,11 @@ DIAL_BASE_HEIGHT = (
     DIAL_MEASURED_CLICKED_GAP + DIAL_CLICK_TRAVEL + PRINTED_DIAL_SKIRT_EXTENSION
 )
 DIAL_GAP = DIAL_BASE_HEIGHT - DIAL_SKIRT_EXTENSION
+# On the 20.0 mm dial the shaft tip stopped 0.8 mm short of the 15 mm socket
+# end, under a 2.0 mm cap. The top comes down 1.7 mm and the skirt stays: the
+# socket keeps 0.5 mm of air above the tip and the cap is 0.6 mm.
+DIAL_SOCKET_DEPTH = 14.7
+DIAL_TOP_HEIGHT = DIAL_SOCKET_DEPTH + 0.6
 
 BUTTON_X = 41.0
 BUTTON_Z = (38.0, 66.0, 94.0)
@@ -913,7 +918,7 @@ def dial() -> cq.Workplane:
     part = (
         cq.Workplane(origin=(0, 0, -drop))
         .circle(DIAL_RADIUS)
-        .extrude(17 + drop)
+        .extrude(DIAL_TOP_HEIGHT + drop)
         .edges(">Z")
         .chamfer(0.6)
     )
@@ -925,9 +930,11 @@ def dial() -> cq.Workplane:
         cq.Workplane(origin=(0, 0, -drop - 1))
         .pushPoints(points)
         .circle(0.9)
-        .extrude(19 + drop, combine=False)
+        .extrude(DIAL_TOP_HEIGHT + 2 + drop, combine=False)
     )
-    socket = cylinder_z(3.1, 0, 15, 0, 0).intersect(block(-4, 4, -4, 1.6, 0, 16))
+    socket = cylinder_z(3.1, 0, DIAL_SOCKET_DEPTH, 0, 0).intersect(
+        block(-4, 4, -4, 1.6, 0, DIAL_SOCKET_DEPTH + 1)
+    )
     part = part.cut(socket).cut(cylinder_z(7.5, -drop - 1, 3, 0, 0))
     # The model places the dial where the measured shaft would hold it.
     return part.translate((*ENCODER_XY, HEIGHT + DIAL_BASE_HEIGHT))
