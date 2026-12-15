@@ -13,16 +13,15 @@ The enclosure prints as four solids:
   full grille, the labels, the MX cutouts and the speaker pilot bosses;
 * the flat top plate with the flush reader marks, the puck seat, the encoder
   and the hidden LED channel;
-* the flat bottom plate with the locating recess for the battery holder.
+* the bottom plate with a battery holder recess and charger rails.
 
 Four M3 through bolts enter from below, pass through clearance channels in
 the U shell's corner posts and thread into inserts in the top plate. Four
 recessed M3 screws hold the front panel to the U shell's front returns.
 
-All dimensions are nominal design values approved for this model. Nothing
-here has been printed, measured, or fit-tested. The fasteners are represented
-by their holes only: the model has no inserted hardware, wiring, or board
-mounts. The speaker is a physical part, not a printed one; the front panel
+The charger dimensions are measured; clearances are provisional. Nothing
+has been printed or fit-tested. The model omits hardware and wiring.
+The speaker is a physical part, not a printed one; the front panel
 only provides its full 77 mm perforated field, the 60 mm square pilot bosses
 and the 35 mm clear depth.
 
@@ -153,10 +152,27 @@ COMPONENT_GAP = 6.0
 
 USB_C_CENTER_X = 25.0
 USB_C_CENTER_Z = 20.0
-USB_C_WIDTH = 9.0
-USB_C_HEIGHT = 3.2
-CHARGE_LIGHT_X = -20.0
-CHARGE_LIGHT_Z = 20.0
+CHARGER_LENGTH = 27.87
+CHARGER_OVERALL_LENGTH = 28.47
+CHARGER_WIDTH = 17.5
+CHARGER_THICKNESS = 0.95
+CHARGER_HEIGHT = 4.2
+SOCKET_OVERHANG = CHARGER_OVERALL_LENGTH - CHARGER_LENGTH
+SOCKET_HEIGHT = CHARGER_HEIGHT - CHARGER_THICKNESS
+USB_C_WIDTH = 9.6
+USB_C_HEIGHT = SOCKET_HEIGHT + 0.7
+CHARGER_BOTTOM = USB_C_CENTER_Z - SOCKET_HEIGHT / 2 - CHARGER_THICKNESS
+CHARGER_TOP = CHARGER_BOTTOM + CHARGER_THICKNESS
+REAR_INSIDE = DEPTH / 2 - WALL
+PORT_WEB = 0.9
+CHARGER_END = DEPTH / 2 - PORT_WEB - 0.15
+CHARGER_START = CHARGER_END - CHARGER_LENGTH
+RAIL_OFFSET = CHARGER_WIDTH / 2 + 0.25
+CLAMP_HEIGHT = CHARGER_TOP + 0.2
+CLAMP_SCREW_Y = CHARGER_START + 9
+# Estimated from the component-side photo, with the socket facing the rear.
+CHARGE_LIGHT_X = USB_C_CENTER_X + 7.0
+CHARGE_LIGHT_Z = CHARGER_TOP + 4.5
 CHARGE_LIGHT_DIAMETER = 3.2
 
 FRONT_Y = -DEPTH / 2
@@ -278,6 +294,18 @@ def u_shell() -> cq.Workplane:
 
 def cut_rear_connectors(body: cq.Workplane) -> cq.Workplane:
     rear_y = DEPTH / 2
+    # Recess the board edge as well as the socket. Only 0.60 mm of metal
+    # projects past the board, much less than the full rear wall thickness.
+    body = body.cut(
+        block(
+            USB_C_CENTER_X - RAIL_OFFSET - 0.3,
+            USB_C_CENTER_X + RAIL_OFFSET + 0.3,
+            REAR_INSIDE - 1,
+            rear_y - PORT_WEB,
+            CHARGER_BOTTOM - 1.2,
+            CHARGER_BOTTOM + CHARGER_HEIGHT + 0.5,
+        )
+    )
     usb = block(
         USB_C_CENTER_X - USB_C_WIDTH / 2,
         USB_C_CENTER_X + USB_C_WIDTH / 2,
@@ -292,15 +320,6 @@ def cut_rear_connectors(body: cq.Workplane) -> cq.Workplane:
             CHARGE_LIGHT_DIAMETER / 2,
             rear_y - WALL - 1.0,
             rear_y + 1.0,
-            CHARGE_LIGHT_X,
-            CHARGE_LIGHT_Z,
-        )
-    )
-    body = body.cut(
-        cylinder_y(
-            CHARGE_LIGHT_DIAMETER / 2 + 1.2,
-            rear_y - WALL,
-            rear_y - WALL + 1.2,
             CHARGE_LIGHT_X,
             CHARGE_LIGHT_Z,
         )
@@ -582,6 +601,83 @@ def led_channel() -> cq.Workplane:
     )
 
 
+def charger_rails(body: cq.Workplane) -> cq.Workplane:
+    # Stop against the bare centre of the terminal end. The corners and
+    # underside of the connector need room for pads and solder joints.
+    x = USB_C_CENTER_X
+    stop = CHARGER_START - 0.2
+    body = body.union(
+        block(x - 2, x + 2, stop - 3, stop, BOTTOM_THICKNESS, CHARGER_TOP + 1)
+    )
+    for side in (-1, 1):
+        edge = x + side * RAIL_OFFSET
+        screw = edge + side * 3
+        body = body.union(
+            block(
+                x + side * 4,
+                edge,
+                CHARGER_START + 6,
+                CHARGER_END - 8,
+                BOTTOM_THICKNESS,
+                CHARGER_BOTTOM,
+            )
+        )
+        body = body.union(
+            block(
+                edge,
+                edge + side * 6,
+                CHARGER_START + 4,
+                REAR_INSIDE - 1,
+                BOTTOM_THICKNESS,
+                CLAMP_HEIGHT,
+            )
+        )
+        body = body.cut(
+            cylinder_z(0.85, CLAMP_HEIGHT - 7, CLAMP_HEIGHT + 1, screw, CLAMP_SCREW_Y)
+        )
+    return body
+
+
+def charger_keeper() -> cq.Workplane:
+    # The bridge prints upside down. Its feet seat on the rails so the
+    # screws cannot clamp the components or bend the circuit board.
+    x = USB_C_CENTER_X
+    y = CLAMP_SCREW_Y
+    top = CHARGER_BOTTOM + CHARGER_HEIGHT + 1
+    part = block(x - RAIL_OFFSET - 1, x + RAIL_OFFSET + 1, y - 2, y + 2, top, top + 2)
+    for side in (-1, 1):
+        edge = x + side * RAIL_OFFSET
+        part = part.union(
+            block(edge, edge + side * 6, y - 3, y + 3, CLAMP_HEIGHT, top + 2)
+        )
+        # Leave the estimated status light positions clear between the fingers.
+        part = part.union(block(edge, edge + side * 2, y - 3, y + 13, top, top + 2))
+        for offset in (-3, 11):
+            part = part.union(
+                block(
+                    edge - side * 1.05,
+                    edge + side * 2,
+                    y + offset,
+                    y + offset + 2,
+                    CLAMP_HEIGHT,
+                    top + 2,
+                )
+            )
+        part = part.cut(cylinder_z(1.15, CLAMP_HEIGHT - 1, top + 3, edge + side * 3, y))
+    return part
+
+
+def light_guide() -> cq.Workplane:
+    # Keep the entire collector inside the keeper fingers so the shell can
+    # slide into place from behind with the guide already attached.
+    x, z = CHARGE_LIGHT_X, CHARGE_LIGHT_Z
+    collector = block(x - 1.6, x + 0.6, CHARGER_END - 16, REAR_INSIDE, z - 1.6, z + 1.6)
+    lens = cylinder_y(
+        CHARGE_LIGHT_DIAMETER / 2 - 0.2, REAR_INSIDE, DEPTH / 2 - 0.1, x, z
+    )
+    return collector.union(lens)
+
+
 def bottom_plate() -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, 0.0, BOTTOM_THICKNESS, CORNER_RADIUS)
     holder = block(
@@ -601,7 +697,7 @@ def bottom_plate() -> cq.Workplane:
             body = body.cut(
                 cylinder_z(SCREW_HOLE_DIAMETER / 2, -1.0, BOTTOM_THICKNESS + 0.1, x, y)
             )
-    return body
+    return charger_rails(body)
 
 
 def divider_mounts() -> tuple[float, float]:
@@ -689,6 +785,8 @@ def build() -> dict[str, cq.Workplane]:
         "front_panel": front_panel(),
         "top_plate": top_plate(),
         "bottom_plate": bottom_plate(),
+        "charger_keeper": charger_keeper(),
+        "light_guide": light_guide(),
         "divider": divider(),
         "dial": dial(),
         "previous": keycap(-1),
@@ -699,6 +797,37 @@ def build() -> dict[str, cq.Workplane]:
 
 
 def validate(parts: dict[str, cq.Workplane]) -> None:
+    assert 0 < SOCKET_OVERHANG < PORT_WEB
+    assert CHARGER_BOTTOM > BOTTOM_THICKNESS
+    assert CHARGER_START - 3.2 > HOLDER_POCKET_FRONT + HOLDER_DEPTH
+    assert CHARGER_THICKNESS < CLAMP_HEIGHT - CHARGER_BOTTOM
+    assert CHARGE_LIGHT_X + 0.6 < USB_C_CENTER_X + RAIL_OFFSET - 1.05
+    # Check the measured board and a nominal rounded connector
+    # envelope, independent of the omitted electronic components.
+    x = USB_C_CENTER_X
+    board = block(
+        x - CHARGER_WIDTH / 2,
+        x + CHARGER_WIDTH / 2,
+        CHARGER_START,
+        CHARGER_END,
+        CHARGER_BOTTOM,
+        CHARGER_TOP,
+    )
+    socket = (
+        block(
+            x - 4.5,
+            x + 4.5,
+            CHARGER_END - 7,
+            CHARGER_END + SOCKET_OVERHANG,
+            CHARGER_TOP,
+            CHARGER_BOTTOM + CHARGER_HEIGHT,
+        )
+        .edges("|Y")
+        .fillet(1.3)
+    )
+    for name in ("U_shell", "bottom_plate", "charger_keeper", "light_guide"):
+        for envelope in (board, socket):
+            assert parts[name].intersect(envelope).val().Volume() < 0.001, name
     for name, part in parts.items():
         shape = part.val()
         assert shape.isValid(), f"{name} is not a valid solid"
@@ -878,6 +1007,7 @@ def export(parts: dict[str, cq.Workplane]) -> None:
     # Recessed lettering lets the panel lie flat with the speaker bosses up.
     rotations = {
         "front_panel": 90,
+        "charger_keeper": 180,
         "previous": 90,
         "play": 90,
         "next": 90,

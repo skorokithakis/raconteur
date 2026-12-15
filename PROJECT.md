@@ -4,7 +4,7 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 ## Upright enclosure
 
-Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and ten individual STL files to `upright/`. Open the GLB to rotate the assembly. It shows the ring switched off. The switches, fasteners and electronics are omitted.
+Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and twelve individual STL files to `upright/`. Open the GLB to rotate the assembly. It shows the ring switched off. The switches, fasteners and electronics are omitted.
 
 The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
 
@@ -20,6 +20,17 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
 4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Check the encoder bushing, nut and shaft against the dial socket, including push travel. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
 5. The base has a locating recess for a nominal 77 × 41 × 21 mm holder. Leave space beside it for the 55 × 28 mm controller with its antenna near the side. The recess alone won't retain the cells. Board positions, cable paths and retention need checking with the actual parts.
 6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
+
+### Charging board
+
+The board measures 27.87 × 17.5 × 0.95 mm. Including the USB-C socket, it's 28.47 mm long and 4.2 mm high. The socket projects 0.60 mm beyond the board. The inside pocket leaves 0.9 mm of rear wall, so the socket face sits about 0.45 mm inside the case at the nominal board position.
+
+1. With the shell off, place the board component side up between the base rails, socket towards the rear. The centre stop takes the load when plugging in a cable. Leave the solder pads clear.
+2. Seat `charger_keeper` on the rails with its long fingers pointing towards the socket. Use two M2 screws for plastic (1.7 mm pilots, 7 mm deep). The bracket rests on the rails, leaving 0.2 mm above the board edges. Check the fingers against the components before tightening.
+3. Print `light_guide` in translucent material. Dry-fit its round end into the rear wall from inside, with the flat collector over the two lights. Check the position and brightness before fixing the shoulder to the wall with a small amount of compatible adhesive.
+4. With the front off, slide the shell onto the base from behind. Lowering it vertically could catch the connector. Confirm the plug seats fully and the board stays put during insertion and removal.
+
+The clearance check uses the measured bare board and a centred, rounded socket with an assumed 9 mm width. Component positions, solder clearance and the light path are estimates from the photos. Check them against the physical board. The rear has only the USB-C opening and charging indicator.
 
 ### Hidden volume ring
 
