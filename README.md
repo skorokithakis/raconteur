@@ -74,7 +74,7 @@ The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures ju
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
 
-If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted, the controls are just for show, and the project doesn't include audio electronics or firmware yet.
+If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted and its controls are just for show. The upright player now has a small PlatformIO firmware project in [`firmware/`](firmware/) that tests the encoder and volume ring, with no audio, WiFi or tag reader yet.
 
 **The printable mockup is for adults only.** It has small parts that can come off, so keep it away from children.
 

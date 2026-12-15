@@ -9,3 +9,6 @@ upright/
 .tickets/
 __pycache__/
 *.py[cod]
+
+# PlatformIO build outputs.
+.pio/

@@ -1,6 +1,6 @@
 # Raconteur R-01 project notes
 
-Raconteur is a contactless desktop music player concept. A PN532 reader would read a tag's ID, and controller firmware would map that ID to a track on an internal microSD card. The plan is to upload and manage audio over WiFi. Neither prototype has working electronics or firmware.
+Raconteur is a contactless desktop music player concept. A PN532 reader would read a tag's ID, and controller firmware would map that ID to a track on an internal microSD card. The plan is to upload and manage audio over WiFi. Neither prototype has working audio electronics. The upright player has test firmware for the encoder and light ring only.
 
 ## Upright enclosure
 
@@ -108,14 +108,38 @@ The horizontal deck went first because GPT produced a printable mockup of it, wh
 
 ## Hardware plans
 
-These are plans, not fitted or validated hardware. No wiring, pin assignments, or part numbers are defined.
+These are plans, not fitted or validated hardware. The controller pins below are assigned but not yet tested on a board.
 
-- **Controller:** ESP32. Firmware would map tag IDs to audio tracks.
+- **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it is planned for the top; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Shaft length and fit with the printed dial and spindle are not validated.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
 - **Power:** a USB-C charging board and two 18650 cells in a holder. The cells, holder, and their fit are not validated.
 - **Display:** the upright design uses the hidden ring. The deck still has five separate meter slots.
+
+### Controller pin assignments
+
+These assignments are agreed with the user but not yet tested on hardware.
+
+| Signal | GPIO | Notes |
+| --- | --- | --- |
+| Encoder A | 0 | Quadrature input with the internal pull-up enabled in firmware. |
+| Encoder B | 1 | Quadrature input with the internal pull-up enabled in firmware. |
+| Push switch | 3 | Internal pull-up, switch to ground, debounced in firmware. |
+| NeoPixel data | 10 | Strip powered from the 5 V pin. |
+
+The assignments avoid GPIO 2, 8 and 9 (strapping, onboard LED and BOOT), 18 and 19 (USB), and 20 and 21 (UART). GPIO 4–7 stay free for SPI, for the microSD card and possibly the PN532.
+
+### Firmware status
+
+The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit NeoPixel. It is only an encoder and light ring test:
+
+- The EC11 sets a level from 0 to 4 lights, matching the 30 per metre test strip; eight lights are planned for the 60 per metre ring. Each detent changes the level by one, clamped at both ends, and the level starts at half.
+- Turning wakes the orange ring and it fades out after 2 seconds without a turn. Each LED fades toward its target at a fixed rate, with an easy-to-tune brightness cap.
+- The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
+- There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
+- The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
+- The firmware builds with `pio run` in `firmware/` and has not been tested on hardware.
 
 ## Project history
 
@@ -140,6 +164,8 @@ This section records where the upright design stands, so work can resume without
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
+- **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
+- **Controller:** ESP32-C3 SuperMini, with the pin assignments in Hardware plans. The full design leaves little pin headroom.
 - **Materials:** exterior in white or silver PLA (undecided), black PLA for the divider.
 
 ### Measured parts
@@ -147,7 +173,7 @@ This section records where the upright design stands, so work can resume without
 - **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured, but nothing sits behind it, so it doesn't matter.
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
-- **ESP32 board:** 22 × 18 mm.
+- **ESP32 board:** ESP32-C3 SuperMini, 22 × 18 mm.
 - **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. On the first print the shaft held the dial 2.4 mm above the lid; the dial now compensates to leave 0.8 mm.
 - **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
 
@@ -157,12 +183,13 @@ This section records where the upright design stands, so work can resume without
 - The PN532 board hasn't arrived. Its 42.7 × 40.4 mm pocket in the lid is a nominal size; measure the board and check read range through the lid when it does.
 - Light bleed between segments and visibility when idle. Test before printing the whole lid.
 - Only a test piece of the lid and the dial has been printed. All other clearances in `cube.py` are nominal until trial-fitted.
+- Pin budget: the full design needs about 15 pins and the ESP32-C3 SuperMini has about 11 free. The three front keys may need to share one ADC resistor ladder, or the design may need another board.
 
 ## Unknowns and outstanding work
 
 - Test the light divider, diffuser thickness and strip bend.
 - Test PN532 read range through the printed parts before designing a reader mount.
-- Choose and validate the ESP32 board, PN532 module, EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
+- Validate the ESP32-C3 SuperMini pin assignments and test firmware on hardware. Choose and validate the PN532 module, EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
 - Trial-fit the encoder, controller and holder. Design retention for the reader and remaining boards, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.

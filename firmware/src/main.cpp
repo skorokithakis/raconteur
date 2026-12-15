@@ -1,0 +1,232 @@
+#include <Adafruit_NeoPixel.h>
+#include <Arduino.h>
+#include <math.h>
+
+namespace {
+
+// ESP32-C3 SuperMini pins. These avoid GPIO 2 and 8/9 (strapping, onboard LED
+// and BOOT), 18/19 (USB) and 20/21 (UART), and leave 4-7 free for SPI (microSD
+// and maybe PN532). Agreed with the user but not yet tested on hardware.
+constexpr uint8_t ENCODER_A_PIN = 0;
+constexpr uint8_t ENCODER_B_PIN = 1;
+constexpr uint8_t PUSH_SWITCH_PIN = 3;
+constexpr uint8_t NEOPIXEL_PIN = 10;
+
+// Four lights match the 30 per metre test strip; the 60 per metre ring has eight.
+constexpr uint16_t LED_COUNT = 4;
+
+constexpr uint32_t FADE_TIME_MILLIS = 150;
+constexpr uint32_t RING_TIMEOUT_MILLIS = 2000;
+constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
+
+// Upper limit for each LED channel, 0-255. Lower it if the ring is too bright.
+constexpr uint8_t BRIGHTNESS_CAP = 64;
+
+struct Rgb {
+  uint8_t red;
+  uint8_t green;
+  uint8_t blue;
+};
+
+constexpr Rgb ORANGE{0xFF, 0x5C, 0x00};
+constexpr Rgb RED{0xFF, 0x00, 0x00};
+
+Adafruit_NeoPixel strip(LED_COUNT, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
+
+float orange_brightness[LED_COUNT] = {};
+float red_brightness[LED_COUNT] = {};
+uint8_t last_red[LED_COUNT] = {};
+uint8_t last_green[LED_COUNT] = {};
+uint8_t last_blue[LED_COUNT] = {};
+
+int level = LED_COUNT / 2;
+bool muted = false;
+bool awake = false;
+
+uint32_t last_turn_millis = 0;
+uint32_t last_led_update_micros = 0;
+
+uint8_t encoder_state = 0;
+// The state read at boot, assuming the dial is resting in a detent then. This
+// avoids hard-coding whether the detent reads as both contacts open or closed.
+uint8_t encoder_rest_state = 0;
+int32_t encoder_accumulator = 0;
+
+// Use 2 for a 30-detent, 15-pulse EC11; the common 20-detent, 20-pulse variant
+// has 4 quadrature transitions per detent.
+constexpr int32_t ENCODER_TRANSITIONS_PER_DETENT = 4;
+
+bool switch_raw_pressed = false;
+bool switch_stable_pressed = false;
+uint32_t switch_changed_millis = 0;
+
+// Indexed by (previous state << 2) | new state, with state = (A << 1) | B.
+// Bounces sum back to zero, and an invalid two-bit jump discards the partial
+// step instead of double-counting. Negate the values if the dial turns the
+// wrong way.
+const int8_t ENCODER_TRANSITION[16] = {
+    0, 1, -1, 0,
+    -1, 0, 0, 1,
+    1, 0, 0, -1,
+    0, -1, 1, 0,
+};
+
+float approach(float current, float target, float step) {
+  if (current < target) {
+    const float next = current + step;
+    return next > target ? target : next;
+  }
+  if (current > target) {
+    const float next = current - step;
+    return next < target ? target : next;
+  }
+  return target;
+}
+
+void changeLevel(int direction, uint32_t now_millis) {
+  if (muted) {
+    return;
+  }
+  level += direction;
+  if (level < 0) {
+    level = 0;
+  }
+  if (level > static_cast<int>(LED_COUNT)) {
+    level = static_cast<int>(LED_COUNT);
+  }
+  awake = true;
+  last_turn_millis = now_millis;
+}
+
+void pollEncoder(uint32_t now_millis) {
+  const uint8_t next_state =
+      (digitalRead(ENCODER_A_PIN) << 1) | digitalRead(ENCODER_B_PIN);
+  if (next_state == encoder_state) {
+    return;
+  }
+  const int8_t delta = ENCODER_TRANSITION[(encoder_state << 2) | next_state];
+  encoder_state = next_state;
+  if (delta == 0) {
+    encoder_accumulator = 0;
+    return;
+  }
+  encoder_accumulator += delta;
+
+  // Steps are only counted when the encoder settles in a detent, so a reset
+  // halfway between detents can't leave the count permanently out of phase.
+  // The 30-detent variant also rests on the opposite state, halfway through
+  // its cycle.
+  const bool at_detent =
+      next_state == encoder_rest_state ||
+      (ENCODER_TRANSITIONS_PER_DETENT == 2 &&
+       next_state == (encoder_rest_state ^ 0b11));
+  if (!at_detent) {
+    return;
+  }
+  if (encoder_accumulator > ENCODER_TRANSITIONS_PER_DETENT / 2) {
+    changeLevel(1, now_millis);
+  } else if (encoder_accumulator < -ENCODER_TRANSITIONS_PER_DETENT / 2) {
+    changeLevel(-1, now_millis);
+  }
+  encoder_accumulator = 0;
+}
+
+void toggleMute(uint32_t now_millis) {
+  muted = !muted;
+  awake = true;
+  if (!muted) {
+    last_turn_millis = now_millis;
+  }
+}
+
+void pollSwitch(uint32_t now_millis) {
+  const bool pressed = digitalRead(PUSH_SWITCH_PIN) == LOW;
+  if (pressed != switch_raw_pressed) {
+    switch_raw_pressed = pressed;
+    switch_changed_millis = now_millis;
+  }
+  if (pressed != switch_stable_pressed &&
+      now_millis - switch_changed_millis >= SWITCH_DEBOUNCE_MILLIS) {
+    switch_stable_pressed = pressed;
+    if (switch_stable_pressed) {
+      toggleMute(now_millis);
+    }
+  }
+}
+
+void updateLeds(float step) {
+  const float scale = BRIGHTNESS_CAP / 255.0f;
+  bool changed = false;
+  for (uint16_t index = 0; index < LED_COUNT; ++index) {
+    const bool orange_on =
+        awake && !muted && index < static_cast<uint16_t>(level);
+    orange_brightness[index] =
+        approach(orange_brightness[index], orange_on ? 1.0f : 0.0f, step);
+    red_brightness[index] =
+        approach(red_brightness[index], muted ? 1.0f : 0.0f, step);
+
+    const uint8_t red = static_cast<uint8_t>(lroundf(
+        (ORANGE.red * orange_brightness[index] +
+         RED.red * red_brightness[index]) *
+        scale));
+    const uint8_t green = static_cast<uint8_t>(lroundf(
+        (ORANGE.green * orange_brightness[index] +
+         RED.green * red_brightness[index]) *
+        scale));
+    const uint8_t blue = static_cast<uint8_t>(lroundf(
+        (ORANGE.blue * orange_brightness[index] +
+         RED.blue * red_brightness[index]) *
+        scale));
+
+    if (red != last_red[index] || green != last_green[index] ||
+        blue != last_blue[index]) {
+      last_red[index] = red;
+      last_green[index] = green;
+      last_blue[index] = blue;
+      strip.setPixelColor(index, red, green, blue);
+      changed = true;
+    }
+  }
+  if (changed) {
+    strip.show();
+  }
+}
+
+}  // namespace
+
+void setup() {
+  pinMode(ENCODER_A_PIN, INPUT_PULLUP);
+  pinMode(ENCODER_B_PIN, INPUT_PULLUP);
+  pinMode(PUSH_SWITCH_PIN, INPUT_PULLUP);
+
+  encoder_state =
+      (digitalRead(ENCODER_A_PIN) << 1) | digitalRead(ENCODER_B_PIN);
+  encoder_rest_state = encoder_state;
+  switch_raw_pressed = digitalRead(PUSH_SWITCH_PIN) == LOW;
+  switch_stable_pressed = switch_raw_pressed;
+
+  strip.begin();
+  strip.clear();
+  strip.show();
+
+  last_led_update_micros = micros();
+}
+
+void loop() {
+  const uint32_t now_millis = millis();
+  pollEncoder(now_millis);
+  pollSwitch(now_millis);
+
+  if (awake && !muted &&
+      now_millis - last_turn_millis >= RING_TIMEOUT_MILLIS) {
+    awake = false;
+  }
+
+  const uint32_t now_micros = micros();
+  const float step = (now_micros - last_led_update_micros) /
+                     (FADE_TIME_MILLIS * 1000.0f);
+  last_led_update_micros = now_micros;
+  updateLeds(step);
+
+  delay(1);
+}
