@@ -23,11 +23,13 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
 
 ### Encoder and base mounts
 
-Insert the EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. The knob must still depress without hitting the nut or lid.
+Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. The knob must still depress without hitting the nut or lid.
 
 The measured 78 × 41 × 26 mm holder sits in a 78.8 × 41.8 mm recess, 1 mm deep. Two ties run across its short dimension. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
-On the right, two rails raise the assumed 55 × 28 mm ESP32 board 5 mm above the floor, leaving space for solder joints. The long axis runs front to back. Two more ties go across it. Check the underside, header pins, antenna and component positions before tightening. Move the tie paths if they cross components.
+The right side of the base has six rows of five slots. Pick any two slots in a row to fit a board. Rows are 10 mm apart and slots are 11.2 mm apart within each row. The measured ESP32 is 22 × 18 mm. With its long axis running front to back, try columns 3 and 5 in rows 4 and 5, counting from the front left of the grid. That leaves 20 mm between the inner edges of the slots.
+
+Use the other rows for the microSD breakout or other small boards. Leave room to slide the card out and keep ties off connectors, components and the antenna. Check underneath each board and add insulating spacers if solder joints or pins would bear on the floor. The breakout footprint hasn't been measured.
 
 Start with 2.5 mm wide ties. The underside channels are 3.6 mm wide and 1.4 mm deep. Keep the locking heads inside and check that the base lies flat.
 

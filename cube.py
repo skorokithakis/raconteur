@@ -148,14 +148,13 @@ HOLDER_CLEARANCE = 0.4
 HOLDER_POCKET_DEPTH = 1.0
 HOLDER_POCKET_CENTER_X = -25.0
 HOLDER_POCKET_FRONT = -11.0
-ESP32_X = 43.0
-ESP32_Y = -7.0
-ESP32_WIDTH = 28.0
-ESP32_LENGTH = 55.0
-ESP32_STANDOFF = 5.0
+ESP32_WIDTH = 18.0
+ESP32_LENGTH = 22.0
 TIE_CHANNEL_WIDTH = 3.6
 TIE_CHANNEL_DEPTH = 1.4
 TIE_SLOT_LENGTH = 2.4
+BOARD_COLUMNS = (20.0, 31.2, 42.4, 53.6, 64.8)
+BOARD_ROWS = (-32.0, -22.0, -12.0, -2.0, 8.0, 18.0)
 
 USB_C_CENTER_X = 25.0
 USB_C_CENTER_Z = 20.0
@@ -678,39 +677,30 @@ def light_guide() -> cq.Workplane:
     return collector.union(lens)
 
 
-def tie_path(x: float, y: float, span: float, across: bool) -> cq.Workplane:
+def tie_path(
+    x: float, y: float, slots: tuple[float, ...], across: bool
+) -> cq.Workplane:
     # Only the strap crosses the underside. Keep the locking head inside
     # the case so the bottom can rest flat on a table.
     half = TIE_CHANNEL_WIDTH / 2
-    end = span / 2 + 1
-    outer = end + TIE_SLOT_LENGTH
-    path = block(-half, half, -outer, outer, -1, TIE_CHANNEL_DEPTH)
-    for side in (-1, 1):
+    radius = TIE_SLOT_LENGTH / 2
+    path = block(
+        -half, half, slots[0] - radius, slots[-1] + radius, -1, TIE_CHANNEL_DEPTH
+    )
+    for position in slots:
         path = path.union(
-            block(-half, half, side * end, side * outer, -1, BOTTOM_THICKNESS + 1)
+            block(
+                -half,
+                half,
+                position - radius,
+                position + radius,
+                -1,
+                BOTTOM_THICKNESS + 1,
+            )
         )
     if across:
-        path = path.rotate((0, 0, 0), (0, 0, 1), 90)
+        path = path.rotate((0, 0, 0), (0, 0, 1), -90)
     return path.translate((x, y, 0))
-
-
-def controller_mount(body: cq.Workplane) -> cq.Workplane:
-    # Inset the supports to leave both long rows of solder joints clear.
-    front = ESP32_Y - ESP32_LENGTH / 2
-    rear = ESP32_Y + ESP32_LENGTH / 2
-    seat = BOTTOM_THICKNESS + ESP32_STANDOFF
-    for side in (-1, 1):
-        x = ESP32_X + side * (ESP32_WIDTH / 2 - 6)
-        body = body.union(
-            block(x - 1.6, x + 1.6, front + 4, rear - 4, BOTTOM_THICKNESS, seat)
-        )
-        end = ESP32_Y + side * (ESP32_LENGTH / 2 + 0.4)
-        body = body.union(
-            block(x - 1.6, x + 1.6, end, end + side * 2, BOTTOM_THICKNESS, seat + 1)
-        )
-    for offset in (-12, 12):
-        body = body.cut(tie_path(ESP32_X, ESP32_Y + offset, ESP32_WIDTH, across=True))
-    return body
 
 
 def bottom_plate() -> cq.Workplane:
@@ -724,16 +714,19 @@ def bottom_plate() -> cq.Workplane:
         BOTTOM_THICKNESS + 0.1,
     )
     body = body.cut(holder)
+    tie_offset = HOLDER_DEPTH / 2 + 1 + TIE_SLOT_LENGTH / 2
     for side in (-1, 1):
         body = body.cut(
             tie_path(
                 HOLDER_POCKET_CENTER_X + side * HOLDER_WIDTH / 4,
                 HOLDER_POCKET_FRONT + HOLDER_DEPTH / 2,
-                HOLDER_DEPTH,
+                (-tie_offset, tie_offset),
                 across=False,
             )
         )
-    body = controller_mount(body)
+    # A continuous groove lets any pair of slots in a row share a tie.
+    for y in BOARD_ROWS:
+        body = body.cut(tie_path(0, y, BOARD_COLUMNS, across=True))
     for x in (CHANNEL_X, -CHANNEL_X):
         for y in CHANNEL_Y:
             body = body.cut(
@@ -909,12 +902,18 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         holder_floor,
         holder_floor + HOLDER_HEIGHT,
     )
-    seat = BOTTOM_THICKNESS + ESP32_STANDOFF
+    # Check one possible controller placement without prescribing the breakout size.
+    left, right = BOARD_COLUMNS[-3], BOARD_COLUMNS[-1]
+    x = (left + right) / 2
+    y = (BOARD_ROWS[-3] + BOARD_ROWS[-2]) / 2
+    assert right - left - TIE_SLOT_LENGTH > ESP32_WIDTH
+    assert BOARD_ROWS[-2] - BOARD_ROWS[-3] < ESP32_LENGTH
+    seat = BOTTOM_THICKNESS
     controller = block(
-        ESP32_X - ESP32_WIDTH / 2,
-        ESP32_X + ESP32_WIDTH / 2,
-        ESP32_Y - ESP32_LENGTH / 2,
-        ESP32_Y + ESP32_LENGTH / 2,
+        x - ESP32_WIDTH / 2,
+        x + ESP32_WIDTH / 2,
+        y - ESP32_LENGTH / 2,
+        y + ESP32_LENGTH / 2,
         seat,
         seat + 15,
     )
