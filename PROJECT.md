@@ -16,10 +16,20 @@ Use the individual meshes at 100%. They're oriented for printing. Check each lay
 2. Print the full-height front **face down**, with the speaker bosses pointing up. The Raconteur lettering sits 0.6 mm below the surface, leaving 2.4 mm of solid plastic behind it. R-01 stays recessed by 0.8 mm.
 
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Check its depth including the magnet against the **35 mm placeholder**. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
-3. Trial-fit three MX switches in the 14 mm openings. The local plate thickness is 1.5 mm. The printed caps have cross sockets. Check full travel and retention on the actual switches.
-4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Check the encoder bushing, nut and shaft against the dial socket, including push travel. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
-5. The base has a locating recess for a nominal 77 × 41 × 21 mm holder. Leave space beside it for the 55 × 28 mm controller with its antenna near the side. The recess alone won't retain the cells. Board positions, cable paths and retention need checking with the actual parts.
+3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
+4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). Check screw lengths before tightening.
+5. Install the charger and slide the shell into place before fitting the battery holder. Feed the ties through the base while it's still accessible. See below for the mounting details.
 6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
+
+### Encoder and base mounts
+
+Insert the EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2 mm seat. Fit the washer and M7 nut from above before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. The knob must still depress without hitting the nut or lid.
+
+The measured 78 × 41 × 26 mm holder sits in a 78.8 × 41.8 mm recess, 1 mm deep. Two ties run across its short dimension. Keep the ties clear of the contacts and check that the cells themselves stay seated.
+
+On the right, two rails raise the assumed 55 × 28 mm ESP32 board 5 mm above the floor, leaving space for solder joints. The long axis runs front to back. Two more ties go across it. Check the underside, header pins, antenna and component positions before tightening. Move the tie paths if they cross components.
+
+Start with 2.5 mm wide ties. The underside channels are 3.6 mm wide and 1.4 mm deep. Keep the locking heads inside and check that the base lies flat.
 
 ### Charging board
 
@@ -113,7 +123,7 @@ These are plans, not fitted or validated hardware. No wiring, pin assignments, o
 - Test PN532 read range through the printed parts before designing a reader mount.
 - Choose and validate the ESP32 board, PN532 module, EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
-- Design mounts and retention for the reader, boards, and cells; define cable routing, strain relief, and service access.
+- Trial-fit the encoder, controller and holder. Design retention for the reader and remaining boards, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.
 - Validate battery holder fit, charging, protection, heat, and mechanical retention.
 

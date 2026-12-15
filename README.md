@@ -68,6 +68,8 @@ The current version recesses the lettering by 0.6 mm instead. That lets the fron
 
 The USB-C socket sticks out just 0.6 mm past the charging board. The rear wall now has a pocket for the board edge, and a removable bracket holds the board on two rails on the base. The small round window beside the socket is for the charging light.
 
+The battery holder turned out to be 26 mm tall. It sits beside the ESP32, with two cable ties for each. The straps run in grooves underneath so the base can sit flat. The front takes full-size MX switches.
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.

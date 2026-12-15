@@ -50,9 +50,6 @@ import cadquery as cq
 import trimesh
 from cadquery import Vector
 
-# The 77 mm speaker is about 52% of the body width. Reaching 60% would put the
-# body near 128 mm, which cannot hold the 77 mm holder and the 55 mm ESP32
-# side by side inside the walls, so the width stops here.
 WIDTH = 148.0
 HEIGHT = 130.0
 DEPTH = 124.0
@@ -110,13 +107,14 @@ PN532_POCKET_DEPTH = 4.0
 
 ENCODER_XY = (38.0, 25.0)
 ENCODER_HOLE_DIAMETER = 7.2
-# A Ø15 mm land is engraved as a flat seat for the M7 nut, and the underside
-# relief leaves a 4 mm thick land (3.6 mm under the seat) for the bushing and
-# nut. The nut stands on the top and is covered by the dial.
+# The nut clamps the lid; the two parallel flats take the turning load.
+ENCODER_BODY_WIDTH = 12.0
+ENCODER_SIDE_CLEARANCE = 0.3
+ENCODER_PANEL_THICKNESS = 2.0
 ENCODER_LAND_DIAMETER = 15.0
 ENCODER_LAND_DEPTH = 0.4
 ENCODER_PANEL_LAND_DIAMETER = 20.0
-ENCODER_PANEL_LAND_DEPTH = 4.0
+ENCODER_SEAT_Z = HEIGHT - ENCODER_LAND_DEPTH - ENCODER_PANEL_THICKNESS
 LED_STRIP_PITCH = 1000.0 / 60.0
 LED_STRIP_WIDTH = 8.0
 LED_COUNT = 8
@@ -129,6 +127,7 @@ LED_FACE_THICKNESS = 0.4
 
 BUTTON_X = 41.0
 BUTTON_Z = (38.0, 66.0, 94.0)
+MX_PLATE_THICKNESS = 1.5
 
 FRONT_SCREW_X = 56.0
 FRONT_SCREW_Z = (FRONT_PANEL_BOTTOM + 14.0, 112.0)
@@ -142,13 +141,21 @@ CHANNEL_DIAMETER = 3.6
 POST_INNER_X = 66.0
 POST_Y = ((-50.0, -40.0), (39.0, 59.0))
 
-HOLDER_WIDTH = 77.0
+HOLDER_WIDTH = 78.0
 HOLDER_DEPTH = 41.0
+HOLDER_HEIGHT = 26.0
+HOLDER_CLEARANCE = 0.4
 HOLDER_POCKET_DEPTH = 1.0
-HOLDER_POCKET_CENTER_X = -31.5
-HOLDER_POCKET_FRONT = -15.0
-ESP32_WIDTH = 55.0
-COMPONENT_GAP = 6.0
+HOLDER_POCKET_CENTER_X = -25.0
+HOLDER_POCKET_FRONT = -11.0
+ESP32_X = 43.0
+ESP32_Y = -7.0
+ESP32_WIDTH = 28.0
+ESP32_LENGTH = 55.0
+ESP32_STANDOFF = 5.0
+TIE_CHANNEL_WIDTH = 3.6
+TIE_CHANNEL_DEPTH = 1.4
+TIE_SLOT_LENGTH = 2.4
 
 USB_C_CENTER_X = 25.0
 USB_C_CENTER_Z = 20.0
@@ -374,7 +381,7 @@ def add_buttons(body: cq.Workplane) -> cq.Workplane:
                 BUTTON_X - 10.0,
                 BUTTON_X + 10.0,
                 FRONT_Y + FRONT_THICKNESS,
-                FRONT_Y + FRONT_THICKNESS - 1.5,
+                FRONT_Y + MX_PLATE_THICKNESS,
                 z - 10.0,
                 z + 10.0,
             )
@@ -383,8 +390,8 @@ def add_buttons(body: cq.Workplane) -> cq.Workplane:
 
 
 def mx_cutout(x: float, z: float) -> cq.Workplane:
-    """Fourteen millimetre MX plate opening with both clip notches."""
-    opening = block(
+    """Keep the edges straight for the retaining clips on full-size MX switches."""
+    return block(
         x - 7.0,
         x + 7.0,
         FRONT_Y - 1.0,
@@ -392,18 +399,6 @@ def mx_cutout(x: float, z: float) -> cq.Workplane:
         z - 7.0,
         z + 7.0,
     )
-    for direction in (-1.0, 1.0):
-        opening = opening.union(
-            block(
-                x - 1.7,
-                x + 1.7,
-                FRONT_Y - 1.0,
-                FRONT_Y + FRONT_THICKNESS + 1.0,
-                z + direction * 7.0,
-                z + direction * 8.2,
-            )
-        )
-    return opening
 
 
 def add_front_screws(body: cq.Workplane) -> cq.Workplane:
@@ -536,8 +531,6 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
             ENCODER_XY[1],
         )
     )
-    # The shallow Ø15 mm land is the flat seat for the M7 nut. The underside
-    # relief leaves a realistic 4 mm thread land and room for the encoder body.
     body = body.cut(
         cylinder_z(
             ENCODER_LAND_DIAMETER / 2,
@@ -547,13 +540,20 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
             ENCODER_XY[1],
         )
     )
+    x, y = ENCODER_XY
+    half = ENCODER_BODY_WIDTH / 2 + ENCODER_SIDE_CLEARANCE
+    radius = ENCODER_PANEL_LAND_DIAMETER / 2
+    pocket = cylinder_z(radius, SHELL_TOP, ENCODER_SEAT_Z, x, y)
     body = body.cut(
-        cylinder_z(
-            ENCODER_PANEL_LAND_DIAMETER / 2,
-            HEIGHT - TOP_THICKNESS,
-            HEIGHT - TOP_THICKNESS + ENCODER_PANEL_LAND_DEPTH,
-            ENCODER_XY[0],
-            ENCODER_XY[1],
+        pocket.intersect(
+            block(
+                x - half,
+                x + half,
+                y - radius - 1,
+                y + radius + 1,
+                SHELL_TOP - 1,
+                HEIGHT,
+            )
         )
     )
     for x in divider_mounts():
@@ -678,17 +678,62 @@ def light_guide() -> cq.Workplane:
     return collector.union(lens)
 
 
+def tie_path(x: float, y: float, span: float, across: bool) -> cq.Workplane:
+    # Only the strap crosses the underside. Keep the locking head inside
+    # the case so the bottom can rest flat on a table.
+    half = TIE_CHANNEL_WIDTH / 2
+    end = span / 2 + 1
+    outer = end + TIE_SLOT_LENGTH
+    path = block(-half, half, -outer, outer, -1, TIE_CHANNEL_DEPTH)
+    for side in (-1, 1):
+        path = path.union(
+            block(-half, half, side * end, side * outer, -1, BOTTOM_THICKNESS + 1)
+        )
+    if across:
+        path = path.rotate((0, 0, 0), (0, 0, 1), 90)
+    return path.translate((x, y, 0))
+
+
+def controller_mount(body: cq.Workplane) -> cq.Workplane:
+    # Inset the supports to leave both long rows of solder joints clear.
+    front = ESP32_Y - ESP32_LENGTH / 2
+    rear = ESP32_Y + ESP32_LENGTH / 2
+    seat = BOTTOM_THICKNESS + ESP32_STANDOFF
+    for side in (-1, 1):
+        x = ESP32_X + side * (ESP32_WIDTH / 2 - 6)
+        body = body.union(
+            block(x - 1.6, x + 1.6, front + 4, rear - 4, BOTTOM_THICKNESS, seat)
+        )
+        end = ESP32_Y + side * (ESP32_LENGTH / 2 + 0.4)
+        body = body.union(
+            block(x - 1.6, x + 1.6, end, end + side * 2, BOTTOM_THICKNESS, seat + 1)
+        )
+    for offset in (-12, 12):
+        body = body.cut(tie_path(ESP32_X, ESP32_Y + offset, ESP32_WIDTH, across=True))
+    return body
+
+
 def bottom_plate() -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, 0.0, BOTTOM_THICKNESS, CORNER_RADIUS)
     holder = block(
-        HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2,
-        HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2,
-        HOLDER_POCKET_FRONT,
-        HOLDER_POCKET_FRONT + HOLDER_DEPTH,
+        HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2 - HOLDER_CLEARANCE,
+        HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2 + HOLDER_CLEARANCE,
+        HOLDER_POCKET_FRONT - HOLDER_CLEARANCE,
+        HOLDER_POCKET_FRONT + HOLDER_DEPTH + HOLDER_CLEARANCE,
         BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH,
         BOTTOM_THICKNESS + 0.1,
     )
-    body = body.cut(holder.edges("|Z").fillet(3.0))
+    body = body.cut(holder)
+    for side in (-1, 1):
+        body = body.cut(
+            tie_path(
+                HOLDER_POCKET_CENTER_X + side * HOLDER_WIDTH / 4,
+                HOLDER_POCKET_FRONT + HOLDER_DEPTH / 2,
+                HOLDER_DEPTH,
+                across=False,
+            )
+        )
+    body = controller_mount(body)
     for x in (CHANNEL_X, -CHANNEL_X):
         for y in CHANNEL_Y:
             body = body.cut(
@@ -799,7 +844,6 @@ def build() -> dict[str, cq.Workplane]:
 def validate(parts: dict[str, cq.Workplane]) -> None:
     assert 0 < SOCKET_OVERHANG < PORT_WEB
     assert CHARGER_BOTTOM > BOTTOM_THICKNESS
-    assert CHARGER_START - 3.2 > HOLDER_POCKET_FRONT + HOLDER_DEPTH
     assert CHARGER_THICKNESS < CLAMP_HEIGHT - CHARGER_BOTTOM
     assert CHARGE_LIGHT_X + 0.6 < USB_C_CENTER_X + RAIL_OFFSET - 1.05
     # Check the measured board and a nominal rounded connector
@@ -842,9 +886,9 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
 
     reader_skin = TOP_THICKNESS - PUCK_SEAT_DEPTH - PN532_POCKET_DEPTH
     assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
-    assert TOP_THICKNESS - ENCODER_PANEL_LAND_DEPTH - ENCODER_LAND_DEPTH >= 3.0, (
-        "the encoder thread land is too shallow"
-    )
+    assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT - ENCODER_LAND_DEPTH
+    assert ENCODER_HOLE_DIAMETER < ENCODER_BODY_WIDTH
+    assert ENCODER_BODY_WIDTH * math.sqrt(2) < ENCODER_PANEL_LAND_DIAMETER
     assert ENCODER_PANEL_LAND_DIAMETER / 2 + 2.0 < LED_CHANNEL_INNER_DIAMETER / 2, (
         "the encoder relief crowds the LED channel"
     )
@@ -855,9 +899,38 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
         FRONT_Y + FRONT_THICKNESS + SPEAKER_BOSS_HEIGHT + SPEAKER_RESERVE_DEPTH
         <= HOLDER_POCKET_FRONT
     ), "the holder pocket enters the speaker reserve"
-    assert WIDTH - 2 * WALL >= HOLDER_WIDTH + ESP32_WIDTH + COMPONENT_GAP, (
-        "the holder and ESP32 do not fit side by side"
+    assert BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH - TIE_CHANNEL_DEPTH >= 1.5
+    holder_floor = BOTTOM_THICKNESS - HOLDER_POCKET_DEPTH
+    holder = block(
+        HOLDER_POCKET_CENTER_X - HOLDER_WIDTH / 2,
+        HOLDER_POCKET_CENTER_X + HOLDER_WIDTH / 2,
+        HOLDER_POCKET_FRONT,
+        HOLDER_POCKET_FRONT + HOLDER_DEPTH,
+        holder_floor,
+        holder_floor + HOLDER_HEIGHT,
     )
+    seat = BOTTOM_THICKNESS + ESP32_STANDOFF
+    controller = block(
+        ESP32_X - ESP32_WIDTH / 2,
+        ESP32_X + ESP32_WIDTH / 2,
+        ESP32_Y - ESP32_LENGTH / 2,
+        ESP32_Y + ESP32_LENGTH / 2,
+        seat,
+        seat + 15,
+    )
+    assert holder.intersect(controller).val().Volume() < 0.001
+    for reserved in (holder, controller):
+        # The holder and charger stop overlap in depth but sit side by side.
+        for component in (board, socket):
+            assert reserved.intersect(component).val().Volume() < 0.001
+        for name in (
+            "U_shell",
+            "bottom_plate",
+            "charger_keeper",
+            "light_guide",
+            "top_plate",
+        ):
+            assert parts[name].intersect(reserved).val().Volume() < 0.001, name
     assert FRONT_PANEL_WIDTH < 2 * FRONT_OPENING_HALF_WIDTH, "front panel is too wide"
     assert FRONT_PANEL_HEIGHT < SHELL_HEIGHT, "front panel is too tall"
     assert SPEAKER_FRAME_SIZE < FRONT_PANEL_WIDTH, "speaker frame overhangs the front"
