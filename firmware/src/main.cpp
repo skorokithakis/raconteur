@@ -9,8 +9,8 @@ constexpr uint16_t LED_COUNT = 4;
 
 constexpr uint32_t FADE_TIME_MILLIS = 150;
 // The slower fade is only for the ring going dark after the timeout.
-constexpr uint32_t SLEEP_FADE_TIME_MILLIS = 600;
-constexpr uint32_t RING_TIMEOUT_MILLIS = 4000;
+constexpr uint32_t SLEEP_FADE_TIME_MILLIS = 500;
+constexpr uint32_t RING_TIMEOUT_MILLIS = 2500;
 constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
 constexpr uint32_t BANNER_DELAY_MILLIS = 1000;
 
