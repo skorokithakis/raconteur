@@ -1245,13 +1245,19 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         "puck": 180,
         "dial": 180,
     }
+    # The two planar grille faces (about 730 holes each) take 45.8 s at 0.14 rad;
+    # 0.5 rad cuts front_panel to about 7 s with +0.08% volume error. Other parts
+    # stay at 0.14 rad because they mesh in about 1 s.
+    angular_tolerances = {
+        "front_panel": 0.5,
+    }
     for name, part in parts.items():
         shape = part.val()
         color = colors.get(name, (223, 221, 213))
         assembly.add(
             shape, name=name, color=cq.Color(*(channel / 255 for channel in color))
         )
-        vertices, faces = shape.tessellate(0.01, 0.14)
+        vertices, faces = shape.tessellate(0.01, angular_tolerances.get(name, 0.14))
         mesh = trimesh.Trimesh(
             [point.toTuple() for point in vertices], faces, validate=True
         )
