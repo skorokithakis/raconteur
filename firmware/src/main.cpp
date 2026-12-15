@@ -7,7 +7,8 @@ namespace {
 // Four lights match the 30 per metre test strip; the 60 per metre ring has eight.
 constexpr uint16_t LED_COUNT = 4;
 
-constexpr uint32_t FADE_TIME_MILLIS = 150;
+constexpr uint32_t FADE_IN_TIME_MILLIS = 150;
+constexpr uint32_t FADE_OUT_TIME_MILLIS = 600;
 constexpr uint32_t RING_TIMEOUT_MILLIS = 2000;
 constexpr uint32_t SWITCH_DEBOUNCE_MILLIS = 30;
 constexpr uint32_t BANNER_DELAY_MILLIS = 1000;
@@ -157,12 +158,21 @@ void pollSwitch(uint32_t now_millis) {
   }
 }
 
-void updateLeds(float step) {
+void updateLeds(float elapsed_micros) {
   const float scale = BRIGHTNESS_CAP / 255.0f;
+  const float fade_in_step = elapsed_micros / (FADE_IN_TIME_MILLIS * 1000.0f);
+  const float fade_out_step =
+      elapsed_micros / (FADE_OUT_TIME_MILLIS * 1000.0f);
   bool changed = false;
   for (uint16_t index = 0; index < LED_COUNT; ++index) {
     const bool orange_on =
         awake && !muted && index < static_cast<uint16_t>(level);
+    // The slow rate applies only to an LED that is going dark. An LED that
+    // stays lit and changes colour moves both colours at the fast rate, so
+    // the two always sum to full brightness or less. With one colour fading
+    // out slowly while the other fades in fast, the LED would flash brighter
+    // than the cap in the middle of the change.
+    const float step = (orange_on || muted) ? fade_in_step : fade_out_step;
     orange_brightness[index] =
         approach(orange_brightness[index], orange_on ? 1.0f : 0.0f, step);
     red_brightness[index] =
@@ -246,10 +256,9 @@ void loop() {
   }
 
   const uint32_t now_micros = micros();
-  const float step = (now_micros - last_led_update_micros) /
-                     (FADE_TIME_MILLIS * 1000.0f);
+  const float elapsed_micros = now_micros - last_led_update_micros;
   last_led_update_micros = now_micros;
-  updateLeds(step);
+  updateLeds(elapsed_micros);
 
   delay(1);
 }

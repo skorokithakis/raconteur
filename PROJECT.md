@@ -149,7 +149,7 @@ The encoder pins were chosen to sit close together on the header. The encoder an
 The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit NeoPixel. It is only an encoder and light ring test:
 
 - The EC11 sets a level from 0 to 4 lights, matching the 30 per metre test strip; eight lights are planned for the 60 per metre ring. Each detent changes the level by one, clamped at both ends, and the level starts at half.
-- Turning wakes the orange ring and it fades out after 2 seconds without a turn. Each LED fades toward its target at a fixed rate, with an easy-to-tune brightness cap.
+- Turning wakes the orange ring and it fades out after 2 seconds without a turn. Each LED fades in over 150 ms and fades out over 600 ms, with an easy-to-tune brightness cap. A change between orange and red takes 150 ms.
 - The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
