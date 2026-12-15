@@ -4,14 +4,6 @@
 
 namespace {
 
-// ESP32-C3 SuperMini pins. These avoid GPIO 2 and 8/9 (strapping, onboard LED
-// and BOOT), 18/19 (USB) and 20/21 (UART), and leave 4-7 free for SPI (microSD
-// and maybe PN532). Agreed with the user but not yet tested on hardware.
-constexpr uint8_t ENCODER_A_PIN = 0;
-constexpr uint8_t ENCODER_B_PIN = 1;
-constexpr uint8_t PUSH_SWITCH_PIN = 3;
-constexpr uint8_t NEOPIXEL_PIN = 10;
-
 // Four lights match the 30 per metre test strip; the 60 per metre ring has eight.
 constexpr uint16_t LED_COUNT = 4;
 

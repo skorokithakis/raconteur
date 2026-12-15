@@ -110,7 +110,8 @@ The horizontal deck went first because GPT produced a printable mockup of it, wh
 
 These are plans, not fitted or validated hardware. The controller pins below are assigned but not yet tested on a board.
 
-- **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
+- **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. This stays the planned enclosure board. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
+- **Bench board:** a Wemos ESP32 board, exact model unknown (classic ESP32-D0WDQ6, CP210x USB, 4 MB flash, 5 V header pin), built with PlatformIO's `lolin32` board setting. It is for bench testing the firmware, not the enclosure. Its pin assignments are not yet tested.
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it is planned for the top; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Shaft length and fit with the printed dial and spindle are not validated.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
@@ -119,7 +120,7 @@ These are plans, not fitted or validated hardware. The controller pins below are
 
 ### Controller pin assignments
 
-These assignments are agreed with the user but not yet tested on hardware.
+ESP32-C3 SuperMini, the planned enclosure board. These assignments are agreed with the user but not yet tested on hardware.
 
 | Signal | GPIO | Notes |
 | --- | --- | --- |
@@ -130,6 +131,19 @@ These assignments are agreed with the user but not yet tested on hardware.
 
 The assignments avoid GPIO 2, 8 and 9 (strapping, onboard LED and BOOT), 18 and 19 (USB), and 20 and 21 (UART). GPIO 4–7 stay free for SPI, for the microSD card and possibly the PN532.
 
+### Bench board pin assignments
+
+Wemos ESP32 bench board. These assignments are not yet tested.
+
+| Signal | GPIO | Notes |
+| --- | --- | --- |
+| Encoder A | 32 | Quadrature input with the internal pull-up enabled in firmware. |
+| Encoder B | 33 | Quadrature input with the internal pull-up enabled in firmware. |
+| Push switch | 27 | Internal pull-up, switch to ground, debounced in firmware. |
+| NeoPixel data | 25 | Strip powered from the board's 5 V pin. |
+
+All of these pins are plain outputs or have internal pull-ups, and none is a strapping or flash pin. GPIO 34–39 are input-only without pull-ups. GPIO 13 is not on this board's header. The strip and the board must share a ground. Both boards drive the strip's data line at 3.3 V, which many 5 V strips accept but some don't; if the ring stays dark or flickers, add a level shifter. Build and upload the bench firmware with `pio run -e lolin32 -t upload` in `firmware/`.
+
 ### Firmware status
 
 The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit NeoPixel. It is only an encoder and light ring test:
@@ -139,7 +153,7 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 - The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
-- The firmware builds with `pio run` in `firmware/` and has not been tested on hardware.
+- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board, and has not been tested on hardware.
 
 ## Project history
 
