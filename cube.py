@@ -823,7 +823,10 @@ def divider_mounts() -> tuple[float, float]:
 def mask_slot() -> cq.Workplane:
     """An 8 mm curved pill, including the two semicircular ends."""
     half_width = 1.2
-    radius = DIAL_RADIUS + 2.5 + half_width
+    # With a 2.5 mm gap to the knob, only about 0.8 mm of roof stayed outside
+    # the slots, so the printer laid about two 0.4 mm lines there. The 2.1 mm
+    # gap leaves about 1.2 mm, room for one more line.
+    radius = DIAL_RADIUS + 2.1 + half_width
     angle = (4 - half_width) / radius
     cosine, sine = math.cos(angle), math.sin(angle)
     inner, outer = radius - half_width, radius + half_width
