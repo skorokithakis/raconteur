@@ -5,13 +5,13 @@
 # ///
 """Nominal enclosure for the upright Raconteur R-01.
 
-The enclosure prints as four solids:
+The enclosure prints as four panels:
 
 * the plan-view U shell, open at the front, with the left, rear and right
   walls, all four rounded vertical corners and short front returns;
 * the flat front panel, which runs from the lid to the floor and carries the
   full grille, the labels, the MX cutouts and the speaker pilot bosses;
-* the flat top plate with the flush reader marks, the puck seat, the encoder
+* the flat top plate with the flush reader target, the encoder
   and the hidden LED channel;
 * the bottom plate with raised tie bridges and charger rails.
 
@@ -25,12 +25,10 @@ The speaker is a physical part, not a printed one; the front panel
 only provides its full 77 mm perforated field, the 60 mm square pilot bosses
 and clear space behind it.
 
-The lid has no broad reader recess. Its only deep top-face depression is the
-32 mm puck seat; the reader marks are shallow engraving.
-If the lid is printed top face down, the puck seat needs local support or
-bridging; the PN532 and LED pockets then open upwards. Printing it top face
-up instead needs support under those underside pockets. The U shell's local
-front returns may also need support depending on the final print orientation.
+Print the two lid colours together, top face down. The graphite disc and
+marks fill the warm grey plate so there is no bridge under the puck.
+The PN532 and LED pockets open upwards. The U shell's local front returns
+may need support depending on the final print orientation.
 
 The LED master ring is the strip backing path. The channel runs 8 mm
 inward for the lit face and is open to the underside, so the strip may
@@ -97,10 +95,10 @@ SPEAKER_RESERVE_DEPTH = 35.0
 
 READER_XY = (-26.5, -15.0)
 READER_MARK_RADIUS = 28.0
-READER_MARK_DEPTH = 0.5
+READER_TARGET_DEPTH = 0.6
+READER_DISC_DIAMETER = 36.0
+READER_MARK_COUNT = 36
 PUCK_DIAMETER = 32.0
-PUCK_CLEARANCE = 0.35
-PUCK_SEAT_DEPTH = 1.0
 PN532_WIDTH = 42.7
 PN532_DEPTH = 40.4
 PN532_POCKET_DEPTH = 4.0
@@ -548,18 +546,7 @@ def top_plate() -> cq.Workplane:
 
 
 def add_top_features(body: cq.Workplane) -> cq.Workplane:
-    # The reader is flush. Only the 32 mm puck seat is sunk into the top; the
-    # marks are shallow engraving, so there is no broad unsupported recess.
-    body = body.cut(
-        cylinder_z(
-            PUCK_DIAMETER / 2 + PUCK_CLEARANCE,
-            HEIGHT - PUCK_SEAT_DEPTH,
-            HEIGHT + 1.0,
-            READER_XY[0],
-            READER_XY[1],
-        )
-    )
-    body = body.cut(reader_marks())
+    body = body.cut(reader_target())
 
     pn532 = block(
         READER_XY[0] - PN532_WIDTH / 2,
@@ -569,8 +556,7 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
         HEIGHT - TOP_THICKNESS,
         HEIGHT - TOP_THICKNESS + PN532_POCKET_DEPTH,
     )
-    # The module pocket is a reserve only. Three millimetres of top skin remain
-    # under the puck seat, which keeps the antenna close to the tag.
+    # The module pocket is provisional until the board arrives.
     body = body.cut(pn532.edges("|Z").fillet(1.5))
 
     body = body.cut(
@@ -605,19 +591,22 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
     return body.cut(led_channel())
 
 
-def reader_marks() -> cq.Workplane:
+def reader_target() -> cq.Workplane:
+    disc = cylinder_z(
+        READER_DISC_DIAMETER / 2, HEIGHT - READER_TARGET_DEPTH, HEIGHT, *READER_XY
+    )
     marks = []
-    for index in range(36):
-        length = 3.4 if index % 9 == 0 else 2.2
+    for index in range(READER_MARK_COUNT):
+        length = 3.4 if index % (READER_MARK_COUNT // 4) == 0 else 2.2
         mark = (
             cq.Workplane("XY")
-            .box(0.6, length, READER_MARK_DEPTH)
-            .translate((0.0, READER_MARK_RADIUS, HEIGHT - READER_MARK_DEPTH / 2))
-            .rotate((0, 0, 0), (0, 0, 1), index * 10.0)
+            .box(0.6, length, READER_TARGET_DEPTH)
+            .translate((0.0, READER_MARK_RADIUS, HEIGHT - READER_TARGET_DEPTH / 2))
+            .rotate((0, 0, 0), (0, 0, 1), index * 360 / READER_MARK_COUNT)
             .translate((READER_XY[0], READER_XY[1], 0.0))
         )
         marks.append(mark.val())
-    return cq.Workplane(obj=cq.Compound.makeCompound(marks))
+    return cq.Workplane(obj=cq.Compound.makeCompound([disc.val(), *marks]))
 
 
 def led_channel() -> cq.Workplane:
@@ -973,7 +962,7 @@ def keycap(direction: int) -> cq.Workplane:
 
 
 def puck() -> cq.Workplane:
-    bottom = HEIGHT - PUCK_SEAT_DEPTH
+    bottom = HEIGHT
     part = cylinder_z(PUCK_DIAMETER / 2, bottom, bottom + 3.6, *READER_XY)
     return (
         part.edges(">Z")
@@ -987,6 +976,7 @@ def build() -> dict[str, cq.Workplane]:
         "U_shell": u_shell(),
         "front_panel": front_panel(),
         "top_plate": top_plate(),
+        "reader_target": reader_target(),
         "bottom_plate": bottom_plate(),
         "charger_keeper": charger_keeper(),
         "light_guide": light_guide(),
@@ -998,6 +988,10 @@ def build() -> dict[str, cq.Workplane]:
         "next": keycap(1),
         "puck": puck(),
     }
+
+
+def expected_solids(name: str) -> int:
+    return 1 + READER_MARK_COUNT if name == "reader_target" else 1
 
 
 def validate(parts: dict[str, cq.Workplane]) -> None:
@@ -1034,7 +1028,7 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     for name, part in parts.items():
         shape = part.val()
         assert shape.isValid(), f"{name} is not a valid solid"
-        assert len(shape.Solids()) == 1, f"{name} is not a single solid"
+        assert len(shape.Solids()) == expected_solids(name), name
         assert shape.Volume() > 0.0, f"{name} has no volume"
 
     names = list(parts)
@@ -1054,7 +1048,7 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
             overlap = parts["divider"].intersect(wedge.translate(step)).val().Volume()
             assert overlap < 0.001, f"diffuser catches in chamber {index + 1} at {distance} mm"
 
-    reader_skin = TOP_THICKNESS - PUCK_SEAT_DEPTH - PN532_POCKET_DEPTH
+    reader_skin = TOP_THICKNESS - READER_TARGET_DEPTH - PN532_POCKET_DEPTH
     assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
     assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT
     assert ENCODER_HOLE_DIAMETER < ENCODER_BODY_WIDTH
@@ -1240,6 +1234,7 @@ def export(parts: dict[str, cq.Workplane]) -> None:
     graphite = (41, 41, 41)
     orange = (255, 92, 0)
     colors = {
+        "reader_target": graphite,
         "divider": graphite,
         "diffuser": (204, 227, 233),
         "bottom_plate": graphite,
@@ -1257,6 +1252,7 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         "play": 90,
         "next": 90,
         "top_plate": 180,
+        "reader_target": 180,
         "puck": 180,
         "dial": 180,
     }
@@ -1276,7 +1272,7 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         mesh = trimesh.Trimesh(
             [point.toTuple() for point in vertices], faces, validate=True
         )
-        assert mesh.is_volume and mesh.body_count == 1, name
+        assert mesh.is_volume and mesh.body_count == expected_solids(name), name
         assert math.isclose(mesh.volume, shape.Volume(), rel_tol=0.005), name
         # glTF uses metres with Y up. Keep the assembled origin for every part.
         preview = mesh.copy()
@@ -1289,14 +1285,25 @@ def export(parts: dict[str, cq.Workplane]) -> None:
         scene.add_geometry(preview, geom_name=name, node_name=name)
         angle = math.radians(rotations.get(name, 0))
         mesh.apply_transform(trimesh.transformations.rotation_matrix(angle, [1, 0, 0]))
-        mesh.apply_translation(
-            [-mesh.bounds[:, 0].mean(), -mesh.bounds[:, 1].mean(), -mesh.bounds[0, 2]]
-        )
+        # Both colours share the lid origin. Centring the graphite separately
+        # would move it away from the reader pocket.
+        if name in ("top_plate", "reader_target"):
+            mesh.apply_translation([0, 0, HEIGHT])
+        else:
+            mesh.apply_translation(
+                [-mesh.bounds[:, 0].mean(), -mesh.bounds[:, 1].mean(), -mesh.bounds[0, 2]]
+            )
         path = directory / f"{name}.stl"
         mesh.export(path)
         printed = trimesh.load_mesh(path)
-        assert printed.is_volume and printed.body_count == 1, name
+        assert printed.is_volume and printed.body_count == expected_solids(name), name
         assert abs(printed.bounds[0, 2]) < 0.001, name
+        if name in ("top_plate", "reader_target"):
+            # A slicer needs the offset between colours even when each mesh
+            # passes the volume and bed contact checks on its own.
+            x, y = READER_XY if name == "reader_target" else (0, 0)
+            assert abs(printed.bounds[:, 0].mean() - x) < 0.001, name
+            assert abs(printed.bounds[:, 1].mean() + y) < 0.001, name
     assembly.export(str(directory / "Raconteur.step"))
     preview_path = directory / "Raconteur.glb"
     scene.export(preview_path)
@@ -1316,7 +1323,7 @@ def main() -> None:
             flush=True,
         )
     export(parts)
-    print(f"{len(parts)} valid solids, no unintended overlaps. Exports in upright/.")
+    print(f"{len(parts)} valid parts, no unintended overlaps. Exports in upright/.")
 
 
 if __name__ == "__main__":

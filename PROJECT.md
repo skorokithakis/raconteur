@@ -4,20 +4,22 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 ## Upright enclosure
 
-Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and thirteen individual STL files to `upright/`. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
+Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and fourteen STL files to `upright/`. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
 
 The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
 
 ### Printing and trial assembly
 
-Use the individual meshes at 100%. They're oriented for printing. Check each layer in the slicer, particularly the upper front tabs on the upright shell and the 32.7 mm recess on the face-down lid. These may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
+Use the meshes at 100%. They're oriented for printing. Check the upper front tabs on the upright shell in the slicer. They may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
+
+Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together as **one object with two parts**. Keep their relative positions. Check the first layer for the 36 mm disc and all 36 fine marks. Both colours touch the bed. The graphite extends 0.6 mm into the lid, so there's no gap to bridge under the puck.
 
 1. Print the U-shaped shell upright. It carries the back, sides and all four rounded corners. Check the rear USB-C opening and charging light against the actual charger before mounting anything.
 2. Print the full-height front **face down**, with the speaker bosses pointing up. The Raconteur lettering sits 0.6 mm below the surface, leaving 2.4 mm of solid plastic behind it. R-01 stays recessed by 0.8 mm.
 
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Nothing sits behind the speaker: there's about 43 mm to the battery holder at its lower edge and more than 100 mm to the rear wall behind its centre, so its depth doesn't constrain the layout. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
-4. On the lid, check the 42.7 × 40.4 mm reader pocket and test tag range through the 3 mm skin beneath the puck. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). The divider is 2 mm deeper for the 10 mm strip, so check screw lengths before tightening.
+4. Check the 42.7 × 40.4 mm reader pocket and test tag range through the nominal 4 mm of plastic beneath the puck, including the graphite. The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). The divider is 2 mm deeper for the 10 mm strip, so check screw lengths before tightening.
 5. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell into place before fitting the battery holder.
 6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
 
@@ -180,7 +182,7 @@ This section records where the upright design stands, so work can resume without
 - **Shape:** the original wider-than-tall rounded rectangle with tight corner radii, not an equal-sided cube. Generated mockups should use `concepts/fox-alternative.png` as a strict geometry reference.
 - **Split:** a plan-view U shell (back, both sides, all four rounded corners), a flat full-height front, a flat lid and a flat base. The front shows only two straight vertical seams where the flat face meets the corners, and keeps four visible corner screws for the look. Rejected: an inset front panel with a seam all round it, an open-front box, a bottom service panel, and a three-piece top/middle/bottom split.
 - **Front:** 77 mm grille on the left, three full-size plate-mount MX switches (previous, orange play/pause, next) on the right, "Raconteur" debossed 0.6 mm (raised lettering was tried and reverted), "R-01" recessed.
-- **Lid:** flush reader with marks and a 32 mm puck seat, and an unmarked knurled orange dial. The EC11 turns indefinitely, so the dial has no pointer or scale.
+- **Lid:** the flush graphite disc and marks replace the recessed seat to avoid bridging when the lid prints face down. Centre the 32 mm off-white puck by hand, leaving a 2 mm graphite border. The EC11 turns indefinitely, so the knurled orange dial has no pointer or scale.
 - **Volume display:** plan for 16 lights at 120 LEDs/m behind eight slots and a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.

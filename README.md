@@ -72,6 +72,8 @@ The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures ju
 
 On the first light test, the knob hid part of each glowing patch and the edges looked fuzzy. The new black divider has eight curved slots just outside the knob. Each chamber takes an optional clear insert so you can compare the light with and without a diffuser.
 
+The lid prints face down, so a recessed puck seat would leave a wide gap to bridge. A graphite disc and fine marks now print flush with the lid. When the puck sits in the middle, a narrow graphite ring shows around it.
+
 ## Status
 
 Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
