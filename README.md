@@ -12,7 +12,7 @@ Each figurine would have a little contactless tag underneath it, so the player c
 
 ## Project log
 
-The images below are generated design studies. Neither player has been fully printed; the upright player has a lid and dial test piece printed and a single-colour reader test piece ready to print. That coupon does not reproduce the two-colour target.
+The images below are generated design studies. Neither player has been fully printed. The upright player has printed test pieces, including dial trials and lid, divider, reader and screw coupons. The single-colour reader coupon does not reproduce the two-colour target.
 
 The first design was quite a bit flatter than the cube, and it had a little robot on it:
 
@@ -54,7 +54,7 @@ Then the front became a whole wall, with a straight seam down each side. The oth
 
 The knob turns indefinitely, so a pointer on it would soon point to the wrong volume. In the [latest concept](concepts/r01-ring.png), the strip curls around the knob instead. Eight lights would shine through a thin layer of plastic as you turn it, then fade out.
 
-Here's the first render generated from the actual enclosure geometry. The volume ring is off. The four screw holes are empty because the assembly only includes the printed parts. Nothing has been built yet.
+Here's the first render generated from the actual enclosure geometry. The volume ring is off. The four screw holes are empty because the assembly only includes the printed parts. Nothing had been built yet.
 
 [![Upright enclosure rendered from the ten printed parts](concepts/upright-cad.png)](concepts/upright-cad.png)
 
@@ -70,16 +70,24 @@ The USB-C socket sticks out just 0.6 mm past the charging board. The rear wall n
 
 The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures just 22 × 18 mm. A grid of raised bridges lets the controller and microSD breakout share the space. The cable ties run through the bridges, hidden inside the case. The front takes full-size MX switches.
 
+The first lid print gave away the hidden volume ring before anyone switched it on. The walls of the light channel showed through as a dark circle. The model now has a thicker layer of plastic over the ring. Will it hide the walls without dimming the lights too much?
+
 On the first light test, the knob hid part of each glowing patch and the edges looked fuzzy. The new black divider has eight curved slots just outside the knob. Each chamber takes an optional clear insert so you can compare the light with and without a diffuser.
+
+The dial has to sit close to the lid without stopping the switch from clicking. Lengthening the skirt brought it down, but thinning the cap to shorten the dial let the shaft show through. The cap is thicker again, and that version has not been printed yet.
 
 The lid prints face down, so a recessed puck seat would leave a wide gap to bridge. A graphite disc and fine marks now print flush with the lid. When the puck sits in the middle, a narrow graphite ring shows around it.
 
+The reader sits under two fixed lips, with two printed tabs glued only to the lid. On the first test piece, the fixed lips sagged into the gap above the board. Raising them by one layer gave the board clearance. The revised coupon fitted the board well. Tag range, the tabs and the full lid have not been tested, and the single-colour coupon cannot show the two-colour target or its marks.
+
+The current model calls for four bolts that run all the way from the base to threaded inserts in the lid. Could short screws bite straight into the plastic instead?
+
+The first test was a little block with three holes and a loose plate. The screw wouldn't even start in the smallest hole and was still snug in the largest. Even the plate, which the screw was supposed to slip through, caught the threads and left the head sticking out. The [next test print](PROJECT.md#printing-and-trial-assembly) tries three larger holes and gives the head more room.
+
 ## Status
 
-Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. The reader slides under two fixed lips. Two printed tabs glue to the lid, not the board. Try the [reader test piece and tabs](PROJECT.md#pn532-reader) before printing the full lid. Speaker depth and the way the light shines through the lid still need checking.
+Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. [PROJECT.md](PROJECT.md) covers the test prints, assembly and hardware for both designs.
 
 If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted and its controls are just for show. The upright player now has a small PlatformIO firmware project in [`firmware/`](firmware/) that tests the encoder and volume ring, with no audio, WiFi or tag reader yet.
 
 **The printable mockup is for adults only.** It has small parts that can come off, so keep it away from children.
-
-[PROJECT.md](PROJECT.md) has the dimensions and assembly instructions for anyone who wants to print the flat version, along with notes on the hardware for the cube.

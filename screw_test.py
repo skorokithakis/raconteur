@@ -11,7 +11,7 @@ import cadquery as cq
 
 
 def main() -> None:
-    pilots = [(-14, 2.7), (0, 2.8), (14, 2.9)]
+    pilots = [(-14, 2.8), (0, 2.9), (14, 3.0)]
     base = cq.Workplane("XY").box(42, 20, 2).translate((0, -4, 1))
     for x, diameter in pilots:
         post = cq.Workplane("XY", origin=(x, 0, 2)).circle(4.5).extrude(13)

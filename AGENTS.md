@@ -12,6 +12,7 @@ Guidance for agents working in this repository.
 - The "Handoff" section of `PROJECT.md` records the agreed design decisions, rejected alternatives and open questions. Read it before changing the upright design, and keep it current.
 - Keep the earlier deck images inline in a chronological project story. Explain that the deck went first because GPT produced a printable mockup of it. Record the later cube decision without inventing a rationale.
 - Keep the README maker log detailed in short narrative paragraphs: the deck holder clearance against the estimated height and the thicker render, how the EC11 push switch could save a separate control, five bars on one strip to avoid soldering tiny LEDs, then the later decision to return to the cube.
+- Maintain a compelling chronological story in the `README.md` project log, covering meaningful discoveries, failures, decisions and outcomes rather than every small tweak.
 - Retain the deck print instructions as optional history. Do not present building the abandoned deck as the next step.
 - Keep `README.md` attractive and product-focused. Put detailed history, dimensions, printing and assembly, hardware plans, unknowns, and safety in `PROJECT.md`, and refer to it from the README.
 - Distinguish nominal model dimensions from measurements and tested fits. The hidden indicator needs a physical test.

@@ -6,13 +6,15 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and seventeen STL files to `upright/`, including the separate `reader_test.stl` test piece, which is not an assembly part. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
 
-The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
+The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. Printed test pieces include dial trials, lid and divider prints, and the reader and first screw coupons; all other fits in `cube.py` are nominal.
 
 ### Printing and trial assembly
 
-For a separate screw fit test, run `./screw_test.py`. Print both pieces in `upright/screw_test.stl` as exported at 100% in the intended enclosure material. Check that the 14 mm self-tapping screw passes freely through the 3.6 mm hole in the loose plate. The 5.31 mm head should sit at or below the surface in the 5.8 mm countersink. The 90° angle is nominal.
+For a separate screw fit test, run `./screw_test.py`. Print both pieces in `upright/screw_test.stl` as exported at 100% in the intended enclosure material. The available self-tapping screws for plastic are countersunk M3 in 14 and 25 mm lengths, with a measured 2.96 mm thread outside diameter, 2.36 mm root and 5.31 mm head. They are a possible alternative to heat inserts; the enclosure model still uses inserts and its through bolts.
 
-Rest the 3 mm plate on the 9 mm posts with the countersinks up. Try the 2.8 mm pilot first. Compare the 2.7 and 2.9 mm pilots for driving effort, cracking and grip after removal and refitting. Each pilot is 13 mm deep. This test does not change the enclosure fasteners.
+The next print compares 2.8, 2.9 and 3.0 mm pilots. The largest is wider than the measured thread, so check whether the screw grips at all. First check that the 14 mm screw passes freely through the 3.6 mm hole in the loose plate and that the head sits at or below the surface in the 5.8 mm countersink. The 90° angle is nominal.
+
+Rest the 3 mm plate on the 9 mm posts with the countersinks up. Start with the 2.8 mm pilot. Compare driving effort, cracking and grip after removal and refitting. Each pilot is 13 mm deep.
 
 Use the meshes at 100%. They're oriented for printing. Check the upper front tabs on the upright shell in the slicer. They may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
 
@@ -29,7 +31,7 @@ Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together a
 
 ### PN532 reader
 
-The measured board is **42.8 × 40.5 × 1.6 mm**. Its two 3 mm mounting holes, 7.5 mm from each adjacent edge, stay unused. The pocket is **43.4 × 41.1 × 4.8 mm**, centred at the same reader position with 0.3 mm clearance per side and 1.5 mm corner fillets. This fit is modelled and has not been printed or tried on the board.
+The measured board is **42.8 × 40.5 × 1.6 mm**. Its two 3 mm mounting holes, 7.5 mm from each adjacent edge, stay unused. The pocket is **43.4 × 41.1 × 4.8 mm**, centred at the same reader position with 0.3 mm clearance per side and 1.5 mm corner fillets. The revised single-colour test piece gave a very good board fit; the full lid and tag range are untested.
 
 The pocket leaves 3.2 mm under the reader: 2.6 mm of warm grey plus the 0.6 mm graphite target. The two solder reliefs are 1 mm deep. Each leaves 2.2 mm of plastic, including 0.6 mm of graphite where it crosses the target. Both reliefs extend 2 mm past each end pin centre. This is a design allowance, not a board measurement.
 
@@ -37,7 +39,7 @@ The SPI relief extends 8.5 mm inward from the rear pocket wall. The rightmost of
 
 The I2C relief is 5 mm wide. The measured pin row sits 6.5 mm from the board's right edge, with the end pin centres 16.15 mm from the front and rear edges. Check both reliefs on the test piece.
 
-Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first. The two tabs are identical. Print them flat as exported. Check the first layers of the two short overhangs inside the pocket for sag. Both the fixed lips and the loose tabs should overlap the centred board by 1.1 mm. The lips sagged on the first print, so they now leave 0.6 mm above the board, one layer more than the 0.4 mm under the loose tabs. The raised lips have not been printed yet.
+Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first. The two tabs are identical. Print them flat as exported. Check the first layers of the two short overhangs inside the pocket for sag. Both the fixed lips and the loose tabs should overlap the centred board by 1.1 mm. The lips sagged on the first print, so they now leave 0.6 mm above the board, one layer more than the 0.4 mm under the loose tabs. The raised lips were printed in the revised test piece; tag range and the glued tabs are untested.
 
 1. Lay the lid face down with the front at the top and the dial to the right. Hold the board chip-side up. Raise its right edge slightly (about 7°), slide the left edge under both lips, then lower the right edge. Stop if a solder joint catches.
 2. Dry-fit both tabs on the right rim, directly opposite the lips, 11 mm either side of the pocket centre. Point the short steps down into the pocket. Check that the board sits flat and the retainers clear the components. Test tag range before gluing.
@@ -45,13 +47,13 @@ Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first.
 
 To replace the reader, cut off the two glued tabs, lift the right edge and slide the board out. Remove the remaining feet and adhesive before fitting new tabs. Leave the fixed lips intact.
 
-The pocket keeps 1.5 mm corner fillets. The photo shows chamfered board corners, but the chamfer size has not been measured; check the board corners against the pocket fillets on the test piece before printing the lid.
+The pocket keeps 1.5 mm corner fillets. The photo shows chamfered board corners, but the chamfer size has not been measured.
 
 The `reader_test.stl` test piece is a single-colour coupon cropped 10 mm around the pocket (63.4 × 61.1 × 8.0 mm). It is not an assembly part. It prints face down with the target filled solid. Use it to check insertion, retention, solder clearance and bed contact. It cannot reproduce the visibility of the two-colour target and marks.
 
 ### Encoder and base mounts
 
-Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2.4 mm seat. The lid face has no recess round the encoder, because the dial hides it and it was hard to print face down. Fit the washer and M7 nut from above, on the flat lid face, before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. On the first print the shaft held the 17 mm dial 2.4 mm above the lid, so the second dial's skirt reached 1.6 mm lower. On that 18.6 mm dial, the skirt still stood 2.0 mm above the lid with the switch clicked. The skirt now reaches another 1.4 mm lower, a 20.0 mm dial, which should leave about 1.1 mm at rest and 0.6 mm when clicked. On the 20.0 mm dial, the shaft tip stopped 0.8 mm short of the socket end, under a 2.0 mm cap. The top is now 1.7 mm lower, an 18.3 mm dial with the same skirt: the socket is 0.3 mm shallower, which leaves 0.5 mm above the tip, and the cap was 0.6 mm. On that print the shaft showed through the cap, so the top is now 0.5 mm higher, an 18.8 mm dial with a 1.1 mm cap. Check that the switch clicks before the dial touches the lid.
+Insert the bare EC11 from below, through the divider. The lid pocket has two flats 12.6 mm apart to keep a nominal 12 mm body from twisting. A threaded bushing passes through a 7.2 mm hole in a 2.4 mm seat. The lid face has no recess round the encoder, because the dial hides it and it was hard to print face down. Fit the washer and M7 nut from above, on the flat lid face, before pressing on the dial. Check the actual body, locating tabs, thread engagement and shaft length. On the first print the shaft held the 17 mm dial 2.4 mm above the lid, so the second dial's skirt reached 1.6 mm lower. On that 18.6 mm dial, the skirt still stood 2.0 mm above the lid with the switch clicked. The skirt now reaches another 1.4 mm lower, a 20.0 mm dial, which should leave about 1.1 mm at rest and 0.6 mm when clicked. On the 20.0 mm dial, the shaft tip stopped 0.8 mm short of the socket end, under a 2.0 mm cap. The top is now 1.7 mm lower, an 18.3 mm dial with the same skirt: the socket is 0.3 mm shallower, which leaves 0.5 mm above the tip, and the cap was 0.6 mm. On that print the shaft showed through the cap, so the top is now 0.5 mm higher, an 18.8 mm dial with a 1.1 mm cap. That revision has not been printed yet. Check that the switch clicks before the dial touches the lid.
 
 The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips and separate side stops. Thread one tie through each runner from front to back and loop it over the holder. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
@@ -78,7 +80,9 @@ The [ring concept](concepts/r01-ring.png) shows the light on. The unmarked knob 
 
 The first light test showed a halo and the knob hid part of the glow. The strip also sat loose in the 0.9 mm gap. It measures 10 mm wide and 0.5 mm thick between lights. The new ribs leave a nominal 0.6 mm gap against the lid channel.
 
-Print `divider.stl` in black PLA, solid floor down. The floor supports the strip and blocks light below it. Check the bridges over the open chambers before fitting the inserts. The 0.8 mm roof sits against the lid. A print let a sliver of light past the roof edge, so the roof grew 0.1 mm in diameter. That fit was still loose, so the roof grew by another 0.2 mm in diameter. It now has 0.05 mm radial interference with the strip's nominal inner face. The new fit has not been printed yet. Its eight curved slots measure about 8 × 2.4 mm and start 2.1 mm beyond the knob. They moved 0.4 mm inward from 2.5 mm so the printer can lay one more line between the slots and the roof edge.
+Print `divider.stl` in black PLA, solid floor down. The floor supports the strip and blocks light below it. Check the bridges over the open chambers before fitting the inserts. The 0.8 mm roof sits against the lid. Despite 0.05 mm of nominal radial interference with the strip's inner face, the printed roof still fits loosely. Check for light escaping around the edge.
+
+The eight curved slots measure about 8 × 2.4 mm and start 2.1 mm beyond the knob. They moved 0.4 mm inward from 2.5 mm so the printer can lay one more line between the slots and the roof edge.
 
 Print one `diffuser.stl` in clear PETG first. Slide it inward from the rim, narrow end first, with the recess facing out and the thinner edge above the recess towards the slots. The model allows 0.25 mm on each side and at the top and bottom. The recess is nominally 7 × 7 mm and 2.6 mm deep at the centre. Check it against the actual light package before printing more.
 
@@ -147,7 +151,7 @@ These are plans, not fitted or validated hardware. The ESP32-C3 SuperMini pins b
 - **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. This stays the planned enclosure board. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
 - **Bench board:** a Wemos ESP32 board, exact model unknown (classic ESP32-D0WDQ6, CP210x USB, 4 MB flash, 5 V header pin), built with PlatformIO's `lolin32` board setting. It is for bench testing the firmware, not the enclosure.
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it sits in a pocket in the top lid; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
-- **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Shaft length and fit with the printed dial and spindle are not validated.
+- **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Dial fit has been trialled on the upright, where the current 18.8 mm dial is untested.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
 - **Power:** a USB-C charging board and two 18650 cells in a holder. The cells, holder, and their fit are not validated.
 - **Display:** the upright design uses the hidden ring. The deck still has five separate meter slots.
@@ -183,8 +187,8 @@ The encoder pins were chosen to sit close together on the header. The encoder an
 The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit NeoPixel. It is only an encoder and light ring test:
 
 - The EC11 sets a level from 0 to 4 lights, matching the 30 per metre test strip. The firmware still needs adapting for the planned 16 lights. Each detent changes the level by one, clamped at both ends, and the level starts at half.
-- Turning wakes the orange ring and it fades out after 2 seconds without a turn. Each LED fades on, off or between orange and red in 150 ms, with an easy-to-tune brightness cap. Only the fade out after the timeout is slower, at 600 ms.
-- The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2 second timeout.
+- Turning wakes the orange ring and it fades out after 2500 ms without a turn. Each LED fades on, off or between orange and red in 150 ms, with an easy-to-tune brightness cap. Only the fade out after the timeout is slower, at 500 ms.
+- The push switch toggles mute. While muted, all segments are red, the ring stays awake and turns are ignored. Unmuting returns to the orange level and restarts the 2500 ms timeout.
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
 - The firmware prints every step, push and ring timeout on the serial port at 115200 baud, so the encoder and switch can be checked without the strip. Read it with `pio device monitor -e lolin32` in `firmware/`.
@@ -197,6 +201,16 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 3. **Robot-free deck model.** The robot figure was removed and the CAD kept a simple puck. The stage became a flat reader platform, and the original dimensions, print orientation, and five-step assembly instructions were documented around the puck-based model. The puck only has a recess for an optional tag.
 4. **Deck fit and the thicker case.** The deck body is 192 × 92 × 29.6 mm with about 23.6 mm of internal height. About 22.4 mm is available under the stage, against a nominal 22 mm holder estimate; that estimate is not confirmed. The deck render proposes a thicker case, but the CAD has not been changed and no thicker-case dimensions exist.
 5. **Return to the upright player.** The [early cube](concepts/fox-alternative.png) lost the fox. The full-height front replaced the inset panel, and the ring replaced the five bars.
+6. **Upright enclosure model.** `cube.py` modelled the four-part enclosure: U shell, full-height front, flat lid and base. The lid carried a recessed puck seat and hidden volume ring. The first render showed the printed parts with the ring off.
+7. **Front panel and wordmark.** The front panel got the 77 mm grille, full-size MX switch openings and Raconteur lettering. Raised lettering was tried, then replaced with a 0.6 mm recess so the front prints face down.
+8. **Electronics and switch mounts.** The measured USB-C board sits between base rails under a removable keeper with a light guide. The encoder, battery holder, ESP32 and microSD breakout have printed mounts. Shared tie bridges replaced fixed ESP32 rails, and full-size MX switches seat in the front panel.
+9. **Light ring, skin and diffusers.** A 10 mm NeoPixel strip set the divider depth. The first lid print's 0.4 mm skin showed the channel walls as a dark line, so the skin became 1.0 mm. The first light test showed a halo and the knob hid part of the glow, so the black divider added eight slots and optional clear diffusers. The bench strip has four lights at 30 LEDs/m; the planned strip is 120 LEDs/m with 16 lights.
+10. **Firmware test project.** PlatformIO firmware in `firmware/` tests the encoder and volume ring. The encoder and push switch were checked on the Wemos bench board through the serial log, without the light strip connected. No audio, WiFi, tag reader or ESP32-C3 run exists yet.
+11. **Dial fit.** The lid face lost its encoder recess because it was hard to print. The first 17 mm dial sat 2.4 mm above the lid. The 18.6 mm dial still stood 2.0 mm above the lid when clicked. The 20.0 mm dial reduced that gap, then the top was lowered 1.7 mm to 18.3 mm and the shaft showed through the 0.6 mm cap. The current 18.8 mm dial has a 1.1 mm cap and has not been printed.
+12. **Divider roof and posts.** A print let a sliver of light past the divider roof edge. Increasing the diameter by 0.1 mm and then another 0.2 mm still left a loose fit. A further 0.3 mm increase was reverted in the model. The slots moved 0.4 mm inward, and the divider posts were shortened 0.8 mm so the divider seats before the posts touch the lid.
+13. **Flush reader target.** The recessed puck seat was replaced with a flush graphite disc and 36 fine marks to avoid bridging under the face-down lid. The reader pocket was deepened to leave 3.2 mm of plastic under the board.
+14. **Reader mount and revised test fit.** The measured PN532 went into a 43.4 × 41.1 × 4.8 mm pocket in the lid. With small M2 screws unavailable, two fixed lips and two glue-on printed tabs replaced the screws. The first single-colour test piece's fixed lips sagged, so they were raised 0.2 mm. The revised test piece fitted the board well; tag range, the tabs and the full lid remain untested.
+15. **Screw fit tests.** The first print had 2.5, 2.6 and 2.7 mm pilots. The screw wouldn't start in the smallest hole and was snug in the largest. The threads caught in the plate's 3.4 mm through-hole and the head sat proud of the 5.31 mm countersink. The next test widens both openings and tries three larger pilots instead of repeating the 2.7 mm trial.
 
 ## Handoff
 
@@ -211,7 +225,7 @@ This section records where the upright design stands, so work can resume without
 - **Lid:** the flush graphite disc and marks replace the recessed seat to avoid bridging when the lid prints face down. Centre the 32 mm off-white puck by hand, leaving a 2 mm graphite border. The EC11 turns indefinitely, so the knurled orange dial has no pointer or scale.
 - **Volume display:** plan for 16 lights at 120 LEDs/m behind eight slots and a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
-- **Reader mount:** the measured PN532 sits in a 43.4 × 41.1 × 4.8 mm pocket in the lid. Small enough screws weren't available, so two fixed lips and two replaceable tabs hold the board instead. Glue the tabs only to the lid. Cut them off for service. The single-colour `reader_test.stl` coupon is not an assembly part.
+- **Reader mount:** the measured PN532 sits in a 43.4 × 41.1 × 4.8 mm pocket in the lid. Small enough screws weren't available, so two fixed lips and two replaceable tabs hold the board instead. Glue the tabs only to the lid. Cut them off for service. The single-colour `reader_test.stl` coupon is not an assembly part. Its revised version fits the board; tag range, the tabs and the full lid are untested.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
 - **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
@@ -223,26 +237,26 @@ This section records where the upright design stands, so work can resume without
 - **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured, but nothing sits behind it, so it doesn't matter.
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
-- **PN532:** 42.8 × 40.5 × 1.6 mm board, with two 3 mm mounting holes 7.5 mm from each adjacent edge. The lid pocket, retainers and solder reliefs are modelled for it; the fit is untested. The header offsets are measured, except the SPI pin-row estimate of 5.5 mm from the rear board edge.
+- **PN532:** 42.8 × 40.5 × 1.6 mm board, with two 3 mm mounting holes 7.5 mm from each adjacent edge. Tag range, the glued tabs, the full lid and visibility in white PLA are untested. The header offsets are measured, except the SPI pin-row estimate of 5.5 mm from the rear board edge.
 - **ESP32 board:** ESP32-C3 SuperMini, 22 × 18 mm.
-- **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.0 mm dial should leave about 0.6 mm. The 18.8 mm dial keeps that skirt and has a 1.1 mm cap over the shaft, because the shaft showed through the 0.6 mm cap of the 18.3 mm dial.
+- **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.0 mm dial should leave about 0.6 mm. The 18.8 mm dial keeps that skirt and has a 1.1 mm cap over the shaft, because the shaft showed through the 0.6 mm cap of the 18.3 mm dial. The 18.8 mm dial is untested.
 - **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
 
 ### Open questions
 
 - Which amplifier board is on hand.
-- The PN532 pocket, lips, solder reliefs, glued tabs, board chamfers, read range and visibility in white PLA are untested. Measured header offsets and the estimated SPI pin-row position still need the board trial-fitted. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility.
-- Light bleed between segments and visibility when idle. Test before printing the whole lid.
-- Only a test piece of the lid and the dial has been printed. All other clearances in `cube.py` are nominal until trial-fitted.
+- Tag range through the lid, the glued tabs, the full lid, visibility in white PLA and the two-colour target and marks remain untested. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility. Check solder clearance, the measured header offsets and the estimated SPI pin-row position on the full lid.
+- Check for light leaking past the loose roof edge and between segments. Check visibility when idle before printing the whole lid.
+- Printed pieces include dial trials, lid and divider prints, and the reader and first screw coupons. All other clearances in `cube.py` are nominal until trial-fitted.
 - Pin budget: the full design needs about 15 pins and the ESP32-C3 SuperMini has about 11 free. The three front keys may need to share one ADC resistor ladder, or the design may need another board.
 
 ## Unknowns and outstanding work
 
-- Compare two lit chambers with and without a wedge. Check the halo, idle visibility, strip fit and package clearance.
-- Test PN532 read range through the printed lid and fit the board in its printed pocket. Check the unmeasured board chamfers on the test piece, the measured header offsets and the estimated SPI pin-row position.
+- Compare two lit chambers with and without a wedge. Check the halo, idle visibility, strip fit, package clearance and revised divider roof.
+- Test PN532 read range through the full printed lid and fit the board with the glued tabs. Check solder clearance, the measured header offsets and the estimated SPI pin-row position.
 - Validate the ESP32-C3 SuperMini pin assignments and test firmware on hardware. Choose and validate the EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
-- Trial-fit the encoder, controller, holder and reader. Review the reader tab retention and remaining board mounts, then check cable routing, strain relief and service access.
+- Trial-fit the current 18.8 mm dial, the controller and the holder. Test the glue-on reader tabs and remaining board mounts, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.
 - Validate battery holder fit, charging, protection, heat, and mechanical retention.
 
@@ -253,4 +267,4 @@ This section records where the upright design stands, so work can resume without
 - Do not treat the unpowered deck mock-up as a finished or safe electrical enclosure.
 - A battery build using two 18650 cells needs protected cells, a compatible holder and charging board, correct polarity, short-circuit and mechanical-damage protection, and a design that manages heat. Do not charge unattended.
 - Check every fit and all electrical safety before powering a build.
-- Apart from a lid and dial test piece, the upright enclosure is unprinted. Check control retention and mechanical fits before considering a powered build.
+- The upright enclosure is not fully printed; test pieces include dial trials and lid, divider, reader and screw coupons. Check control retention and mechanical fits before considering a powered build.
