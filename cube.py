@@ -106,9 +106,12 @@ PN532_POCKET_WIDTH = 43.4
 PN532_POCKET_DEPTH = 41.1
 PN532_POCKET_HEIGHT = 4.8
 PN532_POCKET_FLOOR = SHELL_TOP + PN532_POCKET_HEIGHT
-PN532_HOLE_INSET = 7.5
-PN532_PILOT_DIAMETER = 1.7
-PN532_PILOT_DEPTH = 1.8
+READER_RETAINER_WIDTH = 6.0
+READER_RETAINER_REACH = 1.4
+READER_RETAINER_Z = PN532_POCKET_FLOOR - PN532_THICKNESS - 0.4
+READER_RETAINER_CENTRES = (READER_XY[1] - 11.0, READER_XY[1] + 11.0)
+READER_TAB_FOOT = 6.0
+READER_TAB_THICKNESS = 1.6
 PN532_RELIEF_DEPTH = 1.0
 PN532_PIN_PITCH = 2.54
 PN532_SPI_PINS = 8
@@ -582,13 +585,18 @@ def pn532_pocket_bounds() -> tuple[float, float, float, float]:
     )
 
 
-def pn532_pilots() -> tuple[tuple[float, float], ...]:
-    x0, x1, y0, y1 = pn532_board_bounds()
-    # Seen from inside the lid with the front at the top, the case centre is
-    # to the right, so the front-left and back-right holes take the screws.
-    return (
-        (x0 + PN532_HOLE_INSET, y0 + PN532_HOLE_INSET),
-        (x1 - PN532_HOLE_INSET, y1 - PN532_HOLE_INSET),
+def reader_tab(y: float) -> cq.Workplane:
+    _, right, _, _ = pn532_pocket_bounds()
+    half = READER_RETAINER_WIDTH / 2
+    tip = right - READER_RETAINER_REACH
+    # Only the flat foot touches the lid. The step reaches into the pocket
+    # without scraping glue down the wall onto the board.
+    foot = block(
+        tip, right + READER_TAB_FOOT, y - half, y + half,
+        SHELL_TOP - READER_TAB_THICKNESS, SHELL_TOP,
+    )
+    return foot.union(
+        block(tip, right - 0.3, y - half, y + half, SHELL_TOP, READER_RETAINER_Z)
     )
 
 
@@ -620,14 +628,12 @@ def add_top_features(body: cq.Workplane, cut_target: bool = True) -> cq.Workplan
     px0, px1, py0, py1 = pn532_pocket_bounds()
     pn532 = block(px0, px1, py0, py1, SHELL_TOP, PN532_POCKET_FLOOR)
     body = body.cut(pn532.edges("|Z").fillet(1.5))
-    for x, y in pn532_pilots():
-        body = body.cut(
-            cylinder_z(
-                PN532_PILOT_DIAMETER / 2,
-                PN532_POCKET_FLOOR - 1.0,
-                PN532_POCKET_FLOOR + PN532_PILOT_DEPTH,
-                x,
-                y,
+    half = READER_RETAINER_WIDTH / 2
+    for y in READER_RETAINER_CENTRES:
+        body = body.union(
+            block(
+                px0, px0 + READER_RETAINER_REACH, y - half, y + half,
+                SHELL_TOP, READER_RETAINER_Z,
             )
         )
     for x0, x1, y0, y1 in pn532_reliefs():
@@ -1080,6 +1086,8 @@ def build() -> dict[str, cq.Workplane]:
         "front_panel": front_panel(),
         "top_plate": top_plate(),
         "reader_target": reader_target(),
+        "reader_tab_front": reader_tab(READER_RETAINER_CENTRES[0]),
+        "reader_tab_rear": reader_tab(READER_RETAINER_CENTRES[1]),
         "bottom_plate": bottom_plate(),
         "charger_keeper": charger_keeper(),
         "light_guide": light_guide(),
@@ -1098,21 +1106,38 @@ def expected_solids(name: str) -> int:
 
 
 def validate_reader_cuts(part: cq.Workplane, name: str, cut_target: bool) -> None:
+    # Isolate the insertion path from the unmeasured corner chamfers and
+    # component heights. The actual populated board still needs a trial fit.
+    left, right, front, rear = pn532_board_bounds()
+    floor = PN532_POCKET_FLOOR
+    board = block(left, right, front, rear, floor - PN532_THICKNESS, floor)
+    board = board.edges("|Z").fillet(1.5)
+    assert READER_RETAINER_REACH > PN532_POCKET_WIDTH - PN532_WIDTH
+    for angle in (0, 3.5, 7):
+        tilted = board.rotate((left, 0, floor), (left, 1, floor), angle)
+        assert part.intersect(tilted).val().Volume() < 0.001, name
+    for offset in (0.8, 1.6):
+        entering = tilted.translate((offset, 0, 0))
+        assert part.intersect(entering).val().Volume() < 0.001, name
+    for y in READER_RETAINER_CENTRES:
+        tab = reader_tab(y)
+        assert tab.intersect(board).val().Volume() < 0.001, name
+        assert part.intersect(tab).val().Volume() < 0.001, name
+        # A small virtual push into the lid must engage the entire glue foot.
+        push = 0.1
+        contact = part.intersect(tab.translate((0, 0, push))).val().Volume()
+        assert math.isclose(
+            contact, READER_TAB_FOOT * READER_RETAINER_WIDTH * push, abs_tol=0.001
+        ), f"{name} does not support the full reader tab foot"
+        lifted = board.translate((0, 0, -0.5))
+        assert tab.intersect(lifted).val().Volume() > 0, name
+        lip = block(left, left + 1, y - 1, y + 1, SHELL_TOP, floor)
+        assert part.intersect(lip).intersect(lifted).val().Volume() > 0, name
+
     def probe(x: float, y: float) -> tuple[float, float]:
         column = cylinder_z(0.2, PN532_POCKET_FLOOR, HEIGHT + 1.0, x, y)
         bounds = part.intersect(column).val().BoundingBox()
         return bounds.zmin - PN532_POCKET_FLOOR, bounds.zlen
-
-    pilot_remaining = TOP_THICKNESS - PN532_POCKET_HEIGHT - PN532_PILOT_DEPTH
-    for index, (x, y) in enumerate(pn532_pilots(), start=1):
-        depth, remaining = probe(x, y)
-        assert math.isclose(depth, PN532_PILOT_DEPTH, abs_tol=0.01), (
-            f"{name} pilot {index} depth is {depth:.2f} mm"
-        )
-        assert math.isclose(remaining, pilot_remaining, abs_tol=0.01), (
-            f"{name} pilot {index} leaves {remaining:.2f} mm"
-        )
-        assert remaining >= 1.2, f"{name} pilot {index} leaves too little material"
 
     relief_remaining = TOP_THICKNESS - PN532_POCKET_HEIGHT - PN532_RELIEF_DEPTH
     if cut_target:
@@ -1189,13 +1214,6 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     assert PN532_DEPTH < PN532_POCKET_DEPTH
     validate_reader_cuts(parts["top_plate"], "top_plate", cut_target=True)
     px0, px1, py0, py1 = pn532_pocket_bounds()
-    pilots = pn532_pilots()
-    for x, y in pilots:
-        assert px0 < x < px1 and py0 < y < py1, "a reader pilot misses the pocket floor"
-        assert (
-            math.hypot(x - READER_XY[0], y - READER_XY[1])
-            > READER_DISC_DIAMETER / 2 + PN532_PILOT_DIAMETER / 2
-        ), "a reader pilot enters the target recess"
     reliefs = pn532_reliefs()
     for x0, x1, y0, y1 in reliefs:
         assert px0 < x0 < x1 < px1 and py0 < y0 < y1 <= py1, (
@@ -1205,12 +1223,6 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     assert reliefs[0][2] < spi_y < reliefs[0][3], (
         "the SPI relief misses the estimated pin row"
     )
-    for x, y in pilots:
-        radius = PN532_PILOT_DIAMETER / 2
-        for x0, x1, y0, y1 in reliefs:
-            assert not (
-                x0 - radius < x < x1 + radius and y0 - radius < y < y1 + radius
-            ), "a reader pilot overlaps a solder relief"
     assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT
     assert ENCODER_HOLE_DIAMETER < ENCODER_BODY_WIDTH
     assert ENCODER_BODY_WIDTH * math.sqrt(2) < ENCODER_PANEL_LAND_DIAMETER

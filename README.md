@@ -76,7 +76,7 @@ The lid prints face down, so a recessed puck seat would leave a wide gap to brid
 
 ## Status
 
-Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth, the way the light shines through the lid and the reader pocket fit still need checking. See [the build notes](PROJECT.md) before printing.
+Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. The reader slides under two fixed lips. Two printed tabs glue to the lid, not the board. Try the [reader test piece and tabs](PROJECT.md#pn532-reader) before printing the full lid. Speaker depth and the way the light shines through the lid still need checking.
 
 If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted and its controls are just for show. The upright player now has a small PlatformIO firmware project in [`firmware/`](firmware/) that tests the encoder and volume ring, with no audio, WiFi or tag reader yet.
 

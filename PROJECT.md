@@ -4,7 +4,7 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 ## Upright enclosure
 
-Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and fifteen STL files to `upright/`, including the separate `reader_test.stl` test piece, which is not an assembly part. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
+Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and seventeen STL files to `upright/`, including the separate `reader_test.stl` test piece, which is not an assembly part. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
 
 The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. No physical fits have been checked.
 
@@ -25,7 +25,7 @@ Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together a
 
 ### PN532 reader
 
-The measured board is **42.8 × 40.5 × 1.6 mm**, with two measured 3 mm mounting holes 7.5 mm from each adjacent edge. Seen chip-side up from inside the lid, with the front at the top and the case centre to the right, the front-left and back-right holes take the screws. The pocket is **43.4 × 41.1 × 4.8 mm**, centred at the same reader position with 0.3 mm clearance per side and 1.5 mm corner fillets. This fit is modelled and has not been printed or tried on the board.
+The measured board is **42.8 × 40.5 × 1.6 mm**. Its two 3 mm mounting holes, 7.5 mm from each adjacent edge, stay unused. The pocket is **43.4 × 41.1 × 4.8 mm**, centred at the same reader position with 0.3 mm clearance per side and 1.5 mm corner fillets. This fit is modelled and has not been printed or tried on the board.
 
 The pocket leaves 3.2 mm under the reader: 2.6 mm of warm grey plus the 0.6 mm graphite target. The two solder reliefs are 1 mm deep. Each leaves 2.2 mm of plastic, including 0.6 mm of graphite where it crosses the target. Both reliefs extend 2 mm past each end pin centre. This is a design allowance, not a board measurement.
 
@@ -33,20 +33,17 @@ The SPI relief extends 8.5 mm inward from the rear pocket wall. The rightmost of
 
 The I2C relief is 5 mm wide. The measured pin row sits 6.5 mm from the board's right edge, with the end pin centres 16.15 mm from the front and rear edges. Check both reliefs on the test piece.
 
-Two 1.7 mm diameter by 1.8 mm deep pilots start at the pocket floor. The board is held by two diagonal non-countersunk M2 screws; hooks and tabs were rejected in favour of screws. Screw lengths are measured under the head. An M2 × 3 screw passes through the 1.6 mm board, engages 1.4 mm of the pilot and leaves 0.4 mm of tip clearance. Tighten gently by hand rather than driving the screws hard, because the plastic thread is shallow and repeated removal will wear it. Use washers to keep the same engagement and tip clearance with longer screws:
+Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first. The two tabs are identical. Print them flat as exported. Check the first layers of the two short overhangs inside the pocket for sag. Both the fixed lips and the loose tabs should overlap the centred board by 1.1 mm and leave 0.4 mm above it.
 
-| Screw | Nominal washer stack | Engagement | Tip clearance |
-| --- | --- | --- | --- |
-| M2 × 3 | 0 mm | 1.4 mm | 0.4 mm |
-| M2 × 4 | 1 mm | 1.4 mm | 0.4 mm |
-| M2 × 5 | 2 mm | 1.4 mm | 0.4 mm |
-| M2 × 6 | 3 mm | 1.4 mm | 0.4 mm |
+1. Lay the lid face down with the front at the top and the dial to the right. Hold the board chip-side up. Raise its right edge slightly (about 7°), slide the left edge under both lips, then lower the right edge. Stop if a solder joint catches.
+2. Dry-fit both tabs on the right rim, directly opposite the lips, 11 mm either side of the pocket centre. Point the short steps down into the pocket. Check that the board sits flat and the retainers clear the components. Test tag range before gluing.
+3. Apply a small dab of gel superglue to the outer part of each 6 × 6 mm foot. Bond only the feet to the lid. Keep adhesive away from the pocket and board. Let it cure before turning the lid over.
 
-Check that the actual non-countersunk screw head or washer spans the measured 3 mm board hole so it bears on the board.
+To replace the reader, cut off the two glued tabs, lift the right edge and slide the board out. Remove the remaining feet and adhesive before fitting new tabs. Leave the fixed lips intact.
 
 The pocket keeps 1.5 mm corner fillets. The photo shows chamfered board corners, but the chamfer size has not been measured; check the board corners against the pocket fillets on the test piece before printing the lid.
 
-The `reader_test.stl` test piece is a single-colour coupon cropped 10 mm around the pocket (63.4 × 61.1 × 8.0 mm). It is not an assembly part. It prints face down with the target filled solid, so it checks the pocket, pilots, reliefs and bed contact, but it is single-colour and does not reproduce the two-colour graphite target or its marks, so it cannot confirm the exact two-colour visibility. Fit, retention, read range through the lid, visibility in white PLA and thread wear remain open.
+The `reader_test.stl` test piece is a single-colour coupon cropped 10 mm around the pocket (63.4 × 61.1 × 8.0 mm). It is not an assembly part. It prints face down with the target filled solid. Use it to check insertion, retention, solder clearance and bed contact. It cannot reproduce the visibility of the two-colour target and marks.
 
 ### Encoder and base mounts
 
@@ -210,7 +207,7 @@ This section records where the upright design stands, so work can resume without
 - **Lid:** the flush graphite disc and marks replace the recessed seat to avoid bridging when the lid prints face down. Centre the 32 mm off-white puck by hand, leaving a 2 mm graphite border. The EC11 turns indefinitely, so the knurled orange dial has no pointer or scale.
 - **Volume display:** plan for 16 lights at 120 LEDs/m behind eight slots and a 1.0 mm skin. The one-piece black divider has a slotted roof and a solid floor. The open rim lets optional clear PETG wedges slide in before the strip goes on. Aim for a hidden ring when idle. Fade in on turning, fade out after a brief pause. Rejected positions: five bars under the grille, and five bars on the lid beside the dial.
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
-- **Reader mount:** the measured PN532 sits in a 43.4 × 41.1 × 4.8 mm pocket in the lid, held by two diagonal non-countersunk M2 × 3 screws in 1.7 mm × 1.8 mm pilots. Screw lengths are measured under the head. Hooks and tabs were rejected. A single-colour `reader_test.stl` coupon is exported separately and is not an assembly part.
+- **Reader mount:** the measured PN532 sits in a 43.4 × 41.1 × 4.8 mm pocket in the lid. Small enough screws weren't available, so two fixed lips and two replaceable tabs hold the board instead. Glue the tabs only to the lid. Cut them off for service. The single-colour `reader_test.stl` coupon is not an assembly part.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
 - **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
@@ -222,7 +219,7 @@ This section records where the upright design stands, so work can resume without
 - **Speaker:** 80 × 80 mm squircle frame, holes on a 60 mm square, 77 mm soft area with a raised 70 mm ring inside it. Depth unmeasured, but nothing sits behind it, so it doesn't matter.
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
-- **PN532:** 42.8 × 40.5 × 1.6 mm board, with two 3 mm mounting holes 7.5 mm from each adjacent edge. The lid pocket, pilots and solder reliefs are modelled for it; the fit is untested. The header offsets are measured, except the SPI pin-row estimate of 5.5 mm from the rear board edge.
+- **PN532:** 42.8 × 40.5 × 1.6 mm board, with two 3 mm mounting holes 7.5 mm from each adjacent edge. The lid pocket, retainers and solder reliefs are modelled for it; the fit is untested. The header offsets are measured, except the SPI pin-row estimate of 5.5 mm from the rear board edge.
 - **ESP32 board:** ESP32-C3 SuperMini, 22 × 18 mm.
 - **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.0 mm dial should leave about 0.6 mm. The 18.8 mm dial keeps that skirt and has a 1.1 mm cap over the shaft, because the shaft showed through the 0.6 mm cap of the 18.3 mm dial.
 - **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
@@ -230,7 +227,7 @@ This section records where the upright design stands, so work can resume without
 ### Open questions
 
 - Which amplifier board is on hand.
-- The PN532 pocket, pilots, solder reliefs, screw retention, board chamfers, read range and visibility in white PLA are untested. Measured header offsets and the estimated SPI pin-row position still need the board trial-fitted. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility.
+- The PN532 pocket, lips, solder reliefs, glued tabs, board chamfers, read range and visibility in white PLA are untested. Measured header offsets and the estimated SPI pin-row position still need the board trial-fitted. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility.
 - Light bleed between segments and visibility when idle. Test before printing the whole lid.
 - Only a test piece of the lid and the dial has been printed. All other clearances in `cube.py` are nominal until trial-fitted.
 - Pin budget: the full design needs about 15 pins and the ESP32-C3 SuperMini has about 11 free. The three front keys may need to share one ADC resistor ladder, or the design may need another board.
@@ -238,10 +235,10 @@ This section records where the upright design stands, so work can resume without
 ## Unknowns and outstanding work
 
 - Compare two lit chambers with and without a wedge. Check the halo, idle visibility, strip fit and package clearance.
-- Test PN532 read range through the printed lid and fit the board in its printed pocket. Check the unmeasured board chamfers on the test piece, the measured header offsets and the estimated SPI pin-row position, plus the shallow pilot threads.
+- Test PN532 read range through the printed lid and fit the board in its printed pocket. Check the unmeasured board chamfers on the test piece, the measured header offsets and the estimated SPI pin-row position.
 - Validate the ESP32-C3 SuperMini pin assignments and test firmware on hardware. Choose and validate the EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
-- Trial-fit the encoder, controller, holder and reader. Review the reader screw retention and remaining board mounts, then check cable routing, strain relief and service access.
+- Trial-fit the encoder, controller, holder and reader. Review the reader tab retention and remaining board mounts, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.
 - Validate battery holder fit, charging, protection, heat, and mechanical retention.
 
