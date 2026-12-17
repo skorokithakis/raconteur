@@ -99,9 +99,28 @@ READER_TARGET_DEPTH = 0.6
 READER_DISC_DIAMETER = 36.0
 READER_MARK_COUNT = 36
 PUCK_DIAMETER = 32.0
-PN532_WIDTH = 42.7
-PN532_DEPTH = 40.4
-PN532_POCKET_DEPTH = 4.8
+PN532_WIDTH = 42.8
+PN532_DEPTH = 40.5
+PN532_THICKNESS = 1.6
+PN532_POCKET_WIDTH = 43.4
+PN532_POCKET_DEPTH = 41.1
+PN532_POCKET_HEIGHT = 4.8
+PN532_POCKET_FLOOR = SHELL_TOP + PN532_POCKET_HEIGHT
+PN532_HOLE_INSET = 7.5
+PN532_PILOT_DIAMETER = 1.7
+PN532_PILOT_DEPTH = 1.8
+PN532_RELIEF_DEPTH = 1.0
+PN532_PIN_PITCH = 2.54
+PN532_SPI_PINS = 8
+PN532_SPI_RIGHT_INSET = 15.3
+PN532_SPI_END_MARGIN = 2.0
+PN532_SPI_RELIEF_INWARD = 8.5
+PN532_SPI_ROW_FROM_REAR_EDGE = 5.5
+PN532_I2C_WIDTH = 5.0
+PN532_I2C_INSET = 6.5
+PN532_I2C_END_INSET = 16.15
+PN532_I2C_END_MARGIN = 2.0
+READER_TEST_MARGIN = 10.0
 
 ENCODER_XY = (38.0, 25.0)
 ENCODER_HOLE_DIAMETER = 7.2
@@ -528,9 +547,9 @@ def add_lettering(body: cq.Workplane) -> cq.Workplane:
     return body.cut(logo).cut(designation)
 
 
-def top_plate() -> cq.Workplane:
+def top_plate(cut_target: bool = True) -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, SHELL_TOP, HEIGHT, CORNER_RADIUS)
-    body = add_top_features(body)
+    body = add_top_features(body, cut_target=cut_target)
     for x in (CHANNEL_X, -CHANNEL_X):
         for y in CHANNEL_Y:
             body = body.cut(
@@ -545,19 +564,83 @@ def top_plate() -> cq.Workplane:
     return body
 
 
-def add_top_features(body: cq.Workplane) -> cq.Workplane:
-    body = body.cut(reader_target())
-
-    pn532 = block(
+def pn532_board_bounds() -> tuple[float, float, float, float]:
+    return (
         READER_XY[0] - PN532_WIDTH / 2,
         READER_XY[0] + PN532_WIDTH / 2,
         READER_XY[1] - PN532_DEPTH / 2,
         READER_XY[1] + PN532_DEPTH / 2,
-        HEIGHT - TOP_THICKNESS,
-        HEIGHT - TOP_THICKNESS + PN532_POCKET_DEPTH,
     )
-    # The module pocket is provisional until the board arrives.
+
+
+def pn532_pocket_bounds() -> tuple[float, float, float, float]:
+    return (
+        READER_XY[0] - PN532_POCKET_WIDTH / 2,
+        READER_XY[0] + PN532_POCKET_WIDTH / 2,
+        READER_XY[1] - PN532_POCKET_DEPTH / 2,
+        READER_XY[1] + PN532_POCKET_DEPTH / 2,
+    )
+
+
+def pn532_pilots() -> tuple[tuple[float, float], ...]:
+    x0, x1, y0, y1 = pn532_board_bounds()
+    # Seen from inside the lid with the front at the top, the case centre is
+    # to the right, so the front-left and back-right holes take the screws.
+    return (
+        (x0 + PN532_HOLE_INSET, y0 + PN532_HOLE_INSET),
+        (x1 - PN532_HOLE_INSET, y1 - PN532_HOLE_INSET),
+    )
+
+
+def pn532_reliefs() -> tuple[tuple[float, float, float, float], ...]:
+    _, x1, y0, y1 = pn532_board_bounds()
+    _, _, _, pocket_y1 = pn532_pocket_bounds()
+    spi_right = x1 - PN532_SPI_RIGHT_INSET
+    spi_left = spi_right - (PN532_SPI_PINS - 1) * PN532_PIN_PITCH
+    spi = (
+        spi_left - PN532_SPI_END_MARGIN,
+        spi_right + PN532_SPI_END_MARGIN,
+        pocket_y1 - PN532_SPI_RELIEF_INWARD,
+        pocket_y1,
+    )
+    i2c_x = x1 - PN532_I2C_INSET
+    i2c = (
+        i2c_x - PN532_I2C_WIDTH / 2,
+        i2c_x + PN532_I2C_WIDTH / 2,
+        y0 + PN532_I2C_END_INSET - PN532_I2C_END_MARGIN,
+        y1 - PN532_I2C_END_INSET + PN532_I2C_END_MARGIN,
+    )
+    return spi, i2c
+
+
+def add_top_features(body: cq.Workplane, cut_target: bool = True) -> cq.Workplane:
+    if cut_target:
+        body = body.cut(reader_target())
+
+    px0, px1, py0, py1 = pn532_pocket_bounds()
+    pn532 = block(px0, px1, py0, py1, SHELL_TOP, PN532_POCKET_FLOOR)
     body = body.cut(pn532.edges("|Z").fillet(1.5))
+    for x, y in pn532_pilots():
+        body = body.cut(
+            cylinder_z(
+                PN532_PILOT_DIAMETER / 2,
+                PN532_POCKET_FLOOR - 1.0,
+                PN532_POCKET_FLOOR + PN532_PILOT_DEPTH,
+                x,
+                y,
+            )
+        )
+    for x0, x1, y0, y1 in pn532_reliefs():
+        body = body.cut(
+            block(
+                x0,
+                x1,
+                y0,
+                y1,
+                PN532_POCKET_FLOOR - 1.0,
+                PN532_POCKET_FLOOR + PN532_RELIEF_DEPTH,
+            )
+        )
 
     body = body.cut(
         cylinder_z(
@@ -589,6 +672,21 @@ def add_top_features(body: cq.Workplane) -> cq.Workplane:
             cylinder_z(0.85, SHELL_TOP - 1, SHELL_TOP + 5, x, ENCODER_XY[1])
         )
     return body.cut(led_channel())
+
+
+def reader_test() -> cq.Workplane:
+    px0, px1, py0, py1 = pn532_pocket_bounds()
+    crop = block(
+        px0 - READER_TEST_MARGIN,
+        px1 + READER_TEST_MARGIN,
+        py0 - READER_TEST_MARGIN,
+        py1 + READER_TEST_MARGIN,
+        SHELL_TOP - 1.0,
+        HEIGHT + 1.0,
+    )
+    # Leave the target solid so the single-colour coupon prints face down with
+    # full bed contact instead of a 0.6 mm recess under the first layer.
+    return top_plate(cut_target=False).intersect(crop)
 
 
 def reader_target() -> cq.Workplane:
@@ -999,6 +1097,37 @@ def expected_solids(name: str) -> int:
     return 1 + READER_MARK_COUNT if name == "reader_target" else 1
 
 
+def validate_reader_cuts(part: cq.Workplane, name: str, cut_target: bool) -> None:
+    def probe(x: float, y: float) -> tuple[float, float]:
+        column = cylinder_z(0.2, PN532_POCKET_FLOOR, HEIGHT + 1.0, x, y)
+        bounds = part.intersect(column).val().BoundingBox()
+        return bounds.zmin - PN532_POCKET_FLOOR, bounds.zlen
+
+    pilot_remaining = TOP_THICKNESS - PN532_POCKET_HEIGHT - PN532_PILOT_DEPTH
+    for index, (x, y) in enumerate(pn532_pilots(), start=1):
+        depth, remaining = probe(x, y)
+        assert math.isclose(depth, PN532_PILOT_DEPTH, abs_tol=0.01), (
+            f"{name} pilot {index} depth is {depth:.2f} mm"
+        )
+        assert math.isclose(remaining, pilot_remaining, abs_tol=0.01), (
+            f"{name} pilot {index} leaves {remaining:.2f} mm"
+        )
+        assert remaining >= 1.2, f"{name} pilot {index} leaves too little material"
+
+    relief_remaining = TOP_THICKNESS - PN532_POCKET_HEIGHT - PN532_RELIEF_DEPTH
+    if cut_target:
+        relief_remaining -= READER_TARGET_DEPTH
+    for label, (x0, x1, y0, y1) in zip(("SPI", "I2C"), pn532_reliefs()):
+        depth, remaining = probe((x0 + x1) / 2, (y0 + y1) / 2)
+        assert math.isclose(depth, PN532_RELIEF_DEPTH, abs_tol=0.01), (
+            f"{name} {label} relief depth is {depth:.2f} mm"
+        )
+        assert math.isclose(remaining, relief_remaining, abs_tol=0.01), (
+            f"{name} {label} relief leaves {remaining:.2f} mm"
+        )
+        assert remaining >= 1.5, f"{name} {label} relief leaves too little material"
+
+
 def validate(parts: dict[str, cq.Workplane]) -> None:
     assert 0 < SOCKET_OVERHANG < PORT_WEB
     assert CHARGER_BOTTOM > BOTTOM_THICKNESS
@@ -1053,8 +1182,35 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
             overlap = parts["divider"].intersect(wedge.translate(step)).val().Volume()
             assert overlap < 0.001, f"diffuser catches in chamber {index + 1} at {distance} mm"
 
-    reader_skin = TOP_THICKNESS - READER_TARGET_DEPTH - PN532_POCKET_DEPTH
+    reader_skin = TOP_THICKNESS - READER_TARGET_DEPTH - PN532_POCKET_HEIGHT
     assert reader_skin >= 2.5, "the reader pocket leaves too little top skin"
+    assert PN532_THICKNESS < PN532_POCKET_HEIGHT
+    assert PN532_WIDTH < PN532_POCKET_WIDTH
+    assert PN532_DEPTH < PN532_POCKET_DEPTH
+    validate_reader_cuts(parts["top_plate"], "top_plate", cut_target=True)
+    px0, px1, py0, py1 = pn532_pocket_bounds()
+    pilots = pn532_pilots()
+    for x, y in pilots:
+        assert px0 < x < px1 and py0 < y < py1, "a reader pilot misses the pocket floor"
+        assert (
+            math.hypot(x - READER_XY[0], y - READER_XY[1])
+            > READER_DISC_DIAMETER / 2 + PN532_PILOT_DIAMETER / 2
+        ), "a reader pilot enters the target recess"
+    reliefs = pn532_reliefs()
+    for x0, x1, y0, y1 in reliefs:
+        assert px0 < x0 < x1 < px1 and py0 < y0 < y1 <= py1, (
+            "a solder relief leaves the pocket floor"
+        )
+    spi_y = pn532_board_bounds()[3] - PN532_SPI_ROW_FROM_REAR_EDGE
+    assert reliefs[0][2] < spi_y < reliefs[0][3], (
+        "the SPI relief misses the estimated pin row"
+    )
+    for x, y in pilots:
+        radius = PN532_PILOT_DIAMETER / 2
+        for x0, x1, y0, y1 in reliefs:
+            assert not (
+                x0 - radius < x < x1 + radius and y0 - radius < y < y1 + radius
+            ), "a reader pilot overlaps a solder relief"
     assert SHELL_TOP < ENCODER_SEAT_Z < HEIGHT
     assert ENCODER_HOLE_DIAMETER < ENCODER_BODY_WIDTH
     assert ENCODER_BODY_WIDTH * math.sqrt(2) < ENCODER_PANEL_LAND_DIAMETER
@@ -1231,7 +1387,34 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     assert DIAL_GAP > DIAL_CLICK_TRAVEL, "the skirt lands before the switch clicks"
 
 
-def export(parts: dict[str, cq.Workplane]) -> None:
+def validate_reader_test(part: cq.Workplane) -> None:
+    shape = part.val()
+    assert shape.isValid(), "the reader test piece is not a valid solid"
+    assert len(shape.Solids()) == 1, "the reader test piece has extra solids"
+    bounds = shape.BoundingBox()
+    assert math.isclose(
+        bounds.xlen, PN532_POCKET_WIDTH + 2 * READER_TEST_MARGIN, abs_tol=0.01
+    )
+    assert math.isclose(
+        bounds.ylen, PN532_POCKET_DEPTH + 2 * READER_TEST_MARGIN, abs_tol=0.01
+    )
+    assert math.isclose(bounds.zmin, SHELL_TOP, abs_tol=0.01)
+    assert math.isclose(bounds.zlen, TOP_THICKNESS, abs_tol=0.01)
+    probe = block(
+        READER_XY[0] - 1.0,
+        READER_XY[0] + 1.0,
+        READER_XY[1] - 1.0,
+        READER_XY[1] + 1.0,
+        HEIGHT - READER_TARGET_DEPTH,
+        HEIGHT,
+    )
+    assert math.isclose(
+        part.intersect(probe).val().Volume(), probe.val().Volume(), rel_tol=0.001
+    ), "the reader test piece does not fill the target"
+    validate_reader_cuts(part, "reader_test", cut_target=False)
+
+
+def export(parts: dict[str, cq.Workplane], test_piece: cq.Workplane) -> None:
     directory = Path(__file__).parent / "upright"
     directory.mkdir(exist_ok=True)
     assembly = cq.Assembly(name="Raconteur")
@@ -1309,6 +1492,36 @@ def export(parts: dict[str, cq.Workplane]) -> None:
             x, y = READER_XY if name == "reader_target" else (0, 0)
             assert abs(printed.bounds[:, 0].mean() - x) < 0.001, name
             assert abs(printed.bounds[:, 1].mean() + y) < 0.001, name
+    test_shape = test_piece.val()
+    vertices, faces = test_shape.tessellate(0.01, 0.14)
+    test_mesh = trimesh.Trimesh(
+        [point.toTuple() for point in vertices], faces, validate=True
+    )
+    assert test_mesh.is_volume and test_mesh.body_count == 1, "reader_test"
+    assert math.isclose(test_mesh.volume, test_shape.Volume(), rel_tol=0.005)
+    test_mesh.apply_transform(
+        trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0])
+    )
+    test_mesh.apply_translation(
+        [
+            -test_mesh.bounds[:, 0].mean(),
+            -test_mesh.bounds[:, 1].mean(),
+            -test_mesh.bounds[0, 2],
+        ]
+    )
+    test_path = directory / "reader_test.stl"
+    test_mesh.export(test_path)
+    printed_test = trimesh.load_mesh(test_path)
+    assert printed_test.is_volume and printed_test.body_count == 1
+    assert abs(printed_test.bounds[0, 2]) < 0.001
+    test_extents = printed_test.bounds[1] - printed_test.bounds[0]
+    assert math.isclose(
+        test_extents[0], PN532_POCKET_WIDTH + 2 * READER_TEST_MARGIN, abs_tol=0.01
+    )
+    assert math.isclose(
+        test_extents[1], PN532_POCKET_DEPTH + 2 * READER_TEST_MARGIN, abs_tol=0.01
+    )
+    assert math.isclose(test_extents[2], TOP_THICKNESS, abs_tol=0.01)
     assembly.export(str(directory / "Raconteur.step"))
     preview_path = directory / "Raconteur.glb"
     scene.export(preview_path)
@@ -1320,6 +1533,8 @@ def export(parts: dict[str, cq.Workplane]) -> None:
 def main() -> None:
     parts = build()
     validate(parts)
+    test_piece = reader_test()
+    validate_reader_test(test_piece)
     for name, part in parts.items():
         bounds = part.val().BoundingBox()
         print(
@@ -1327,7 +1542,13 @@ def main() -> None:
             f"bounds {bounds.xlen:.1f} x {bounds.ylen:.1f} x {bounds.zlen:.1f} mm",
             flush=True,
         )
-    export(parts)
+    bounds = test_piece.val().BoundingBox()
+    print(
+        f"reader_test: volume {test_piece.val().Volume():.0f} mm³, "
+        f"bounds {bounds.xlen:.1f} x {bounds.ylen:.1f} x {bounds.zlen:.1f} mm",
+        flush=True,
+    )
+    export(parts, test_piece)
     print(f"{len(parts)} valid parts, no unintended overlaps. Exports in upright/.")
 
 

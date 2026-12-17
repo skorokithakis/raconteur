@@ -12,7 +12,7 @@ Each figurine would have a little contactless tag underneath it, so the player c
 
 ## Project log
 
-The images below are generated design studies. Neither player has been fully printed; the upright player has only a lid and dial test piece.
+The images below are generated design studies. Neither player has been fully printed; the upright player has a lid and dial test piece printed and a single-colour reader test piece ready to print. That coupon does not reproduce the two-colour target.
 
 The first design was quite a bit flatter than the cube, and it had a little robot on it:
 
@@ -76,7 +76,7 @@ The lid prints face down, so a recessed puck seat would leave a wide gap to brid
 
 ## Status
 
-Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth and the way the light shines through the lid still need checking. See [the build notes](PROJECT.md) before printing.
+Run [`./cube.py`](cube.py) with uv to generate the upright enclosure, individual print files and an interactive preview. Speaker depth, the way the light shines through the lid and the reader pocket fit still need checking. See [the build notes](PROJECT.md) before printing.
 
 If you run [`model.py`](model.py), you'll get the STEP and STL files for the flat version. It's still unprinted and its controls are just for show. The upright player now has a small PlatformIO firmware project in [`firmware/`](firmware/) that tests the encoder and volume ring, with no audio, WiFi or tag reader yet.
 
