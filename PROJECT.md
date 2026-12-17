@@ -10,6 +10,8 @@ The nominal body measures **148 × 124 × 130 mm** (width, depth, height), exclu
 
 ### Printing and trial assembly
 
+For a separate screw fit test, run `./screw_test.py`. Print both pieces in `upright/screw_test.stl` as exported at 100% in the intended enclosure material. Rest the 3 mm plate on the 9 mm posts with the countersinks up. Try a 14 mm self-tapping screw for plastic in the 2.6 mm pilot first. Compare the 2.5 and 2.7 mm pilots for driving effort, cracking and grip after removal and refitting. Each pilot is 13 mm deep. Check head seating separately: the head measures 5.31 mm across, but the 90° angle is nominal. This test does not change the enclosure fasteners.
+
 Use the meshes at 100%. They're oriented for printing. Check the upper front tabs on the upright shell in the slicer. They may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
 
 Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together as **one object with two parts**. Keep their relative positions. Check the first layer for the 36 mm disc and all 36 fine marks. Both colours touch the bed. The graphite extends 0.6 mm into the lid, so there's no gap to bridge under the puck.
