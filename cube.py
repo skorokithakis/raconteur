@@ -109,6 +109,10 @@ PN532_POCKET_FLOOR = SHELL_TOP + PN532_POCKET_HEIGHT
 READER_RETAINER_WIDTH = 6.0
 READER_RETAINER_REACH = 1.4
 READER_RETAINER_Z = PN532_POCKET_FLOOR - PN532_THICKNESS - 0.4
+# The fixed lips print as overhangs in the face-down lid, and their first layer
+# sagged into the board gap. They leave one more 0.2 mm layer than the loose
+# tabs, which print foot down without an overhang and keep the tighter gap.
+READER_LIP_Z = PN532_POCKET_FLOOR - PN532_THICKNESS - 0.6
 READER_RETAINER_CENTRES = (READER_XY[1] - 11.0, READER_XY[1] + 11.0)
 READER_TAB_FOOT = 6.0
 READER_TAB_THICKNESS = 1.6
@@ -633,7 +637,7 @@ def add_top_features(body: cq.Workplane, cut_target: bool = True) -> cq.Workplan
         body = body.union(
             block(
                 px0, px0 + READER_RETAINER_REACH, y - half, y + half,
-                SHELL_TOP, READER_RETAINER_Z,
+                SHELL_TOP, READER_LIP_Z,
             )
         )
     for x0, x1, y0, y1 in pn532_reliefs():
@@ -1129,7 +1133,7 @@ def validate_reader_cuts(part: cq.Workplane, name: str, cut_target: bool) -> Non
         assert math.isclose(
             contact, READER_TAB_FOOT * READER_RETAINER_WIDTH * push, abs_tol=0.001
         ), f"{name} does not support the full reader tab foot"
-        lifted = board.translate((0, 0, -0.5))
+        lifted = board.translate((0, 0, -0.7))
         assert tab.intersect(lifted).val().Volume() > 0, name
         lip = block(left, left + 1, y - 1, y + 1, SHELL_TOP, floor)
         assert part.intersect(lip).intersect(lifted).val().Volume() > 0, name

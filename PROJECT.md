@@ -33,7 +33,7 @@ The SPI relief extends 8.5 mm inward from the rear pocket wall. The rightmost of
 
 The I2C relief is 5 mm wide. The measured pin row sits 6.5 mm from the board's right edge, with the end pin centres 16.15 mm from the front and rear edges. Check both reliefs on the test piece.
 
-Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first. The two tabs are identical. Print them flat as exported. Check the first layers of the two short overhangs inside the pocket for sag. Both the fixed lips and the loose tabs should overlap the centred board by 1.1 mm and leave 0.4 mm above it.
+Print `reader_test.stl`, `reader_tab_front.stl` and `reader_tab_rear.stl` first. The two tabs are identical. Print them flat as exported. Check the first layers of the two short overhangs inside the pocket for sag. Both the fixed lips and the loose tabs should overlap the centred board by 1.1 mm. The lips sagged on the first print, so they now leave 0.6 mm above the board, one layer more than the 0.4 mm under the loose tabs. The raised lips have not been printed yet.
 
 1. Lay the lid face down with the front at the top and the dial to the right. Hold the board chip-side up. Raise its right edge slightly (about 7°), slide the left edge under both lips, then lower the right edge. Stop if a solder joint catches.
 2. Dry-fit both tabs on the right rim, directly opposite the lips, 11 mm either side of the pocket centre. Point the short steps down into the pocket. Check that the board sits flat and the retainers clear the components. Test tag range before gluing.
