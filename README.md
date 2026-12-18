@@ -68,7 +68,7 @@ The current version recesses the lettering by 0.6 mm instead. That lets the fron
 
 The USB-C socket sticks out just 0.6 mm past the charging board. The rear wall now has a pocket for the board edge, and a removable bracket holds the board on two rails on the base. The small round window beside the socket is for the charging light.
 
-The battery holder turned out to be 26 mm tall. Beside it, the ESP32 measures just 22 × 18 mm. A grid of raised bridges lets the controller and microSD breakout share the space. The cable ties run through the bridges, hidden inside the case. The front takes full-size MX switches.
+The battery holder turned out to be 26 mm tall. Beside it, the ESP32-C3 board planned at the time was listed at just 22 × 18 mm. A grid of raised bridges lets the controller and microSD breakout share the space. The cable ties run through the bridges, hidden inside the case. The front takes full-size MX switches.
 
 The first lid print gave away the hidden volume ring before anyone switched it on. The walls of the light channel showed through as a dark circle. The model now has a thicker layer of plastic over the ring. Will it hide the walls without dimming the lights too much?
 
@@ -91,6 +91,8 @@ The hole was 3.0 mm in the drawing. On this printer it came out at 2.5 mm, which
 That little block changed how the case comes apart. In the [new design](PROJECT.md#printing-and-trial-assembly), you can take the base off without loosening the lid. The trick was to stagger the two sets of screws. Otherwise the posts for the base would be right where the screwdriver needs to go to reach the lid.
 
 That left four little shelves sticking out of the walls near the top of the case. Printing them flat would mean building supports nearly as tall as the player. The undersides now slope out from the walls at 45°. Giving the front mounts the same slope meant moving the top two screws up a little to clear the speaker.
+
+Counting the pins for the finished player gave about 15: the encoder, the light ring, the card, the reader, the amplifier and three keys. The little ESP32-C3 board had about 11 to spare. The keys could have shared a single pin through a chain of resistors, but a slightly longer ESP32-S3 board gives every part its own pin, with room left over.
 
 ## Status
 

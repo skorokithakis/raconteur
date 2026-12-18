@@ -58,7 +58,7 @@ Insert the bare EC11 from below, through the divider. The lid pocket has two fla
 
 The measured 78 × 41 × 26 mm holder rests on two raised runners with end lips and separate side stops. Thread one tie through each runner from front to back and loop it over the holder. Keep the ties clear of the contacts and check that the cells themselves stay seated.
 
-The right side has six rows of five raised bridges. Rows are 10 mm apart and bridges are 10.5 mm apart within each row. For the 22 × 18 mm ESP32, try the last two columns in rows 4 and 5, counting from the front left. Run one tie sideways through both bridges in each row. Place the board on top with its long axis running front to back.
+The right side has six rows of five raised bridges. Rows are 10 mm apart and bridges are 10.5 mm apart within each row. For the nominal 23.5 × 18 mm ESP32-S3 SuperMini, try the last two columns in rows 4 and 5, counting from the front left. Run one tie sideways through both bridges in each row. Place the board on top with its long axis running front to back.
 
 Use the other rows for the microSD breakout or other small boards. Its size doesn't matter: tie it to whichever bridges suit. Leave room to slide the card out and keep ties off connectors, components and the antenna. Check underneath each board and add insulating spacers if solder joints or pins would bear on the floor. The breakout footprint hasn't been measured.
 
@@ -147,9 +147,9 @@ The horizontal deck went first because GPT produced a printable mockup of it, wh
 
 ## Hardware plans
 
-These are plans, not fitted or validated hardware. The ESP32-C3 SuperMini pins below are assigned but not yet tested on a board.
+These are plans, not fitted or validated hardware. The ESP32-S3 SuperMini pins below are assigned but not yet tested on a board.
 
-- **Controller:** ESP32-C3 SuperMini, 22 × 18 mm. This stays the planned enclosure board. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
+- **Controller:** ESP32-S3 SuperMini, a nominal 23.5 × 18 mm from published pinouts, not measured. It is the planned enclosure board. Firmware would map tag IDs to audio tracks. The first firmware is an encoder and light test in `firmware/`; see [Firmware status](#firmware-status).
 - **Bench board:** a Wemos ESP32 board, exact model unknown (classic ESP32-D0WDQ6, CP210x USB, 4 MB flash, 5 V header pin), built with PlatformIO's `lolin32` board setting. It is for bench testing the firmware, not the enclosure.
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it sits in a pocket in the top lid; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Dial fit has been trialled on the upright, where the current 18.8 mm dial is untested.
@@ -159,16 +159,21 @@ These are plans, not fitted or validated hardware. The ESP32-C3 SuperMini pins b
 
 ### Controller pin assignments
 
-ESP32-C3 SuperMini, the planned enclosure board. These assignments are agreed with the user but not yet tested on hardware.
+ESP32-S3 SuperMini, the planned enclosure board. These assignments are agreed with the user but not yet tested on hardware. Only the encoder, push switch and strip pins are in the firmware so far.
 
 | Signal | GPIO | Notes |
 | --- | --- | --- |
-| Encoder A | 0 | Quadrature input with the internal pull-up enabled in firmware. |
-| Encoder B | 1 | Quadrature input with the internal pull-up enabled in firmware. |
-| Push switch | 3 | Internal pull-up, switch to ground, debounced in firmware. |
-| NeoPixel data | 10 | Strip powered from the 5 V pin. |
+| Encoder A | 1 | Quadrature input with the internal pull-up enabled in firmware. |
+| Encoder B | 2 | Quadrature input with the internal pull-up enabled in firmware. |
+| Push switch | 4 | Internal pull-up, switch to ground, debounced in firmware. |
+| NeoPixel data | 5 | Strip powered from the 5 V pin. |
+| I2S BCLK, LRCLK, data out | 6, 7, 8 | For an I2S amplifier. GPIO 8 is the controller's data output and goes to the amplifier's DIN. The ESP32-S3 has no DAC. |
+| SPI SCK, MOSI, MISO | 12, 11, 13 | Shared by the microSD card and the PN532. |
+| microSD chip select | 10 | |
+| PN532 chip select | 9 | |
+| Keys: previous, play, next | 14, 15, 16 | Solder pads on the back of the board. |
 
-The assignments avoid GPIO 2, 8 and 9 (strapping, onboard LED and BOOT), 18 and 19 (USB), and 20 and 21 (UART). GPIO 4–7 stay free for SPI, for the microSD card and possibly the PN532.
+The full design needs 15 pins. The header has 15 GPIOs (1 to 13, 43 and 44), so the keys use back pads to keep the header free of the strapping pin GPIO 3 and the UART pins GPIO 43 and 44. These three stay spare, with more pads on the back for an amplifier shutdown pin, the PN532 interrupt or battery sensing. GPIO 0 (BOOT) and 19 and 20 (USB) don't reach the header, and GPIO 48 drives the onboard RGB LED. Among the back pads, GPIO 45 and 46 are also strapping pins. GPIO 33 to 37 are free only when neither the flash nor the PSRAM uses octal mode, as on the common ESP32-S3FH4R2 SuperMini. Check the chip marking on the board on hand before using them.
 
 ### Bench board pin assignments
 
@@ -193,7 +198,7 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 - There is no audio, WiFi, PN532 reader, front key handling, state saving or OTA yet.
 - The EC11 variant on hand is unknown. The firmware defaults to 4 quadrature transitions per detent and uses 2 for a 30-detent, 15-pulse encoder; check the detent setting on hardware.
 - The firmware prints every step, push and ring timeout on the serial port at 115200 baud, so the encoder and switch can be checked without the strip. Read it with `pio device monitor -e lolin32` in `firmware/`.
-- The firmware builds with `pio run` in `firmware/` for both the ESP32-C3 SuperMini and the Wemos ESP32 bench board. It has been flashed to the bench board, where the encoder and the push switch were checked with the serial log. One second after boot it prints a start line with its build time and pins. The strip is not yet connected or verified, and nothing has run on the ESP32-C3 SuperMini.
+- The firmware builds with `pio run` in `firmware/` for both the ESP32-S3 SuperMini and the Wemos ESP32 bench board. It has been flashed to the bench board, where the encoder and the push switch were checked with the serial log. One second after boot it prints a start line with its build time and pins. The strip is not yet connected or verified, and nothing has run on the ESP32-S3 SuperMini.
 
 ## Project history
 
@@ -216,6 +221,7 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 
 17. **Independent lid and base.** Four full-height bolt channels gave way to short lower posts and four upper tabs. Staggering them leaves a straight screwdriver path to each lid screw through the open bottom.
 18. **Sloped shell mounts.** The upper mounts now print on 45° ramps. The front insert centres moved from 112 to 116 mm above the base to leave plastic under the inserts while clearing the nominal speaker frame by 1 mm.
+19. **Controller change.** The full design needs about 15 pins, and the ESP32-C3 SuperMini had about 11 free. Rather than read the three front keys through one resistor ladder, the controller became an ESP32-S3 SuperMini, which gives each part its own pins and a second core for audio and WiFi.
 
 ## Handoff
 
@@ -235,7 +241,7 @@ This section records where the upright design stands, so work can resume without
 - **Fasteners:** the lid and base screw separately to the shell with 14 mm countersunk screws for plastic. Use 3.0 mm pilots, 3.6 mm clearance holes and 6.2 mm countersinks. Keep the four front inserts separate from these mounts.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
 - **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
-- **Controller:** ESP32-C3 SuperMini, with the pin assignments in Hardware plans. The full design leaves little pin headroom.
+- **Controller:** ESP32-S3 SuperMini, with the pin assignments in Hardware plans. Rejected: the ESP32-C3 SuperMini, which was short of pins and would have needed a resistor ladder for the keys.
 - **Materials:** exterior in white or silver PLA (undecided), black PLA for the divider.
 
 ### Measured parts
@@ -244,7 +250,7 @@ This section records where the upright design stands, so work can resume without
 - **Charger:** TP4056-style USB-C board, 27.87 × 17.5 × 0.95 mm, 28.47 mm long including the socket, 4.2 mm high overall.
 - **Battery holder:** 2 × 18650, 78 × 41 × 26 mm.
 - **PN532:** 42.8 × 40.5 × 1.6 mm board, with two 3 mm mounting holes 7.5 mm from each adjacent edge. Tag range, the glued tabs, the full lid and visibility in white PLA are untested. The header offsets are measured, except the SPI pin-row estimate of 5.5 mm from the rear board edge.
-- **ESP32 board:** ESP32-C3 SuperMini, 22 × 18 mm.
+- **ESP32 board:** ESP32-S3 SuperMini, a nominal 23.5 × 18 mm, not measured.
 - **EC11:** bare encoder with a threaded bushing and nut. Body width is nominal. The 18.6 mm dial measured 2.0 mm above the lid when clicked; the 20.0 mm dial should leave about 0.6 mm. The 18.8 mm dial keeps that skirt and has a 1.1 mm cap over the shaft, because the shaft showed through the 0.6 mm cap of the 18.3 mm dial. The 18.8 mm dial is untested.
 - **LED strips on hand:** 30 LEDs/m NeoPixels (addressable) and a 12 V RGB strip (not addressable). The NeoPixel strip is 10 mm wide.
 
@@ -254,13 +260,12 @@ This section records where the upright design stands, so work can resume without
 - Tag range through the lid, the glued tabs, the full lid, visibility in white PLA and the two-colour target and marks remain untested. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility. Check solder clearance, the measured header offsets and the estimated SPI pin-row position on the full lid.
 - Check for light leaking past the loose roof edge and between segments. Check visibility when idle before printing the whole lid.
 - Trial-fit the new lid tabs and base posts. Check grip after refitting and head seating in the assembled parts.
-- Pin budget: the full design needs about 15 pins and the ESP32-C3 SuperMini has about 11 free. The three front keys may need to share one ADC resistor ladder, or the design may need another board.
 
 ## Unknowns and outstanding work
 
 - Compare two lit chambers with and without a wedge. Check the halo, idle visibility, strip fit, package clearance and revised divider roof.
 - Test PN532 read range through the full printed lid and fit the board with the glued tabs. Check solder clearance, the measured header offsets and the estimated SPI pin-row position.
-- Validate the ESP32-C3 SuperMini pin assignments and test firmware on hardware. Choose and validate the EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
+- Measure the ESP32-S3 SuperMini and check its fit on the tie bridges. Validate its pin assignments and test firmware on hardware. Choose and validate the EC11 encoder, amplifier board, USB-C charging board, and 18650 holder.
 - Measure speaker depth, confirm mounting holes and check the provisional bosses. The amplifier is undecided.
 - Trial-fit the current 18.8 mm dial, the controller and the holder. Test the glue-on reader tabs and remaining board mounts, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.
