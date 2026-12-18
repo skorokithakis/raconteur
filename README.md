@@ -80,9 +80,17 @@ The lid prints face down, so a recessed puck seat would leave a wide gap to brid
 
 The reader sits under two fixed lips, with two printed tabs glued only to the lid. On the first test piece, the fixed lips sagged into the gap above the board. Raising them by one layer gave the board clearance. The revised coupon fitted the board well. Tag range, the tabs and the full lid have not been tested, and the single-colour coupon cannot show the two-colour target or its marks.
 
-The current model calls for four bolts that run all the way from the base to threaded inserts in the lid. Could short screws bite straight into the plastic instead?
+The original plan called for four bolts that ran all the way from the base to threaded inserts in the lid. Could short screws bite straight into the plastic instead?
 
-The first test was a little block with three holes and a loose plate. The screw wouldn't even start in the smallest hole and was still snug in the largest. Even the plate, which the screw was supposed to slip through, caught the threads and left the head sticking out. The [next test print](PROJECT.md#printing-and-trial-assembly) tries three larger holes and gives the head more room.
+The first test was a little block with three holes and a loose plate. The screw wouldn't even start in the smallest hole and was still snug in the largest. Even the plate, which the screw was supposed to slip through, caught the threads and left the head sticking out.
+
+On the second print the screw slipped through the plate freely, though the head still stuck out a fraction. The surprise was the block. How could a screw measuring 2.96 mm across the threads be so hard to turn in a 3.0 mm hole?
+
+The hole was 3.0 mm in the drawing. On this printer it came out at 2.5 mm, which gave the threads enough plastic to bite into.
+
+That little block changed how the case comes apart. In the [new design](PROJECT.md#printing-and-trial-assembly), you can take the base off without loosening the lid. The trick was to stagger the two sets of screws. Otherwise the posts for the base would be right where the screwdriver needs to go to reach the lid.
+
+That left four little shelves sticking out of the walls near the top of the case. Printing them flat would mean building supports nearly as tall as the player. The undersides now slope out from the walls at 45°. Giving the front mounts the same slope meant moving the top two screws up a little to clear the speaker.
 
 ## Status
 

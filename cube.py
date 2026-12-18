@@ -15,20 +15,20 @@ The enclosure prints as four panels:
   and the hidden LED channel;
 * the bottom plate with raised tie bridges and charger rails.
 
-Four M3 through bolts enter from below, pass through clearance channels in
-the U shell's corner posts and thread into inserts in the top plate. Four
-recessed M3 screws hold the front panel to the U shell's front returns.
+Four short screws enter the lid posts from below through internal shell tabs.
+Four more secure the base to separate shell posts. Four recessed M3 screws
+hold the front panel to inserts in the U shell's front returns.
 
-The charger dimensions are measured; clearances are provisional. Only a lid
-and dial test piece has been printed. The model omits hardware and wiring.
+The charger dimensions are measured; clearances are provisional.
+The model omits hardware and wiring.
 The speaker is a physical part, not a printed one; the front panel
 only provides its full 77 mm perforated field, the 60 mm square pilot bosses
 and clear space behind it.
 
 Print the two lid colours together, top face down. The graphite disc and
 marks fill the warm grey plate so there is no bridge under the puck.
-The PN532 and LED pockets open upwards. The U shell's local front returns
-may need support depending on the final print orientation.
+The PN532 and LED pockets open upwards. The upper shell mounts grow from
+the side walls at 45 degrees when printed upright.
 
 The LED master ring is the strip backing path. The channel runs 8 mm
 inward for the lit face and is open to the underside, so the strip may
@@ -196,16 +196,27 @@ BUTTON_Z = (38.0, 66.0, 94.0)
 MX_PLATE_THICKNESS = 1.5
 
 FRONT_SCREW_X = 56.0
-FRONT_SCREW_Z = (FRONT_PANEL_BOTTOM + 14.0, 112.0)
+FRONT_SCREW_Z = (FRONT_PANEL_BOTTOM + 14.0, 116.0)
 FRONT_TAB_INNER_X = 50.0
 FRONT_TAB_DEPTH = 8.0
-FRONT_TAB_Z = ((SHELL_BOTTOM, SHELL_BOTTOM + 20.0), (SHELL_TOP - 14.0, SHELL_TOP))
+FRONT_LOWER_TOP = SHELL_BOTTOM + 20.0
+# At the speaker corner (60, 106) the slope passes 1 mm above the frame.
+FRONT_RAMP_TIP = 117.0
 
-CHANNEL_X = 69.5
-CHANNEL_Y = (-45.0, 47.0)
-CHANNEL_DIAMETER = 3.6
-POST_INNER_X = 66.0
-POST_Y = ((-50.0, -40.0), (39.0, 59.0))
+# The 3 mm pilot printed at 2.5 mm on the screw test block. The two
+# patterns are staggered so the lower posts never block the driver.
+PLATE_SCREW_LENGTH = 14.0
+PLATE_CLEARANCE = 3.6
+PLATE_PILOT = 3.0
+PLATE_PILOT_DEPTH = 12.0
+LID_MOUNTS = [(x, y) for x in (-65, 65) for y in (-33, 35)]
+BASE_MOUNTS = [(x, y) for x in (-68, 68) for y in (-46, 49)]
+LID_POST_RADIUS = 4.5
+LID_POST_BOTTOM = SHELL_TOP - 8
+LID_TAB_BOTTOM = LID_POST_BOTTOM - 4
+DRIVER_RADIUS = 4.1
+DRIVER_SHOULDER = LID_TAB_BOTTOM - (DRIVER_RADIUS - SCREW_HEAD_DIAMETER / 2)
+BASE_POST_TOP = SHELL_BOTTOM + PLATE_PILOT_DEPTH + 2
 
 HOLDER_WIDTH = 78.0
 HOLDER_DEPTH = 41.0
@@ -302,6 +313,34 @@ def vertical_rounded_box(
     )
 
 
+def plate_clearance(
+    x: float, y: float, bottom: float, top: float, radius: float = SCREW_HEAD_DIAMETER / 2
+) -> cq.Workplane:
+    # Both screw heads face down. Equal radial and axial taper gives a
+    # 90 degree included angle even if the opening diameter changes.
+    bore = PLATE_CLEARANCE / 2
+    seat = cq.Solid.makeCone(radius, bore, radius - bore, Vector(x, y, bottom))
+    return cylinder_z(bore, bottom, top, x, y).union(cq.Workplane(obj=seat))
+
+
+def sloped_mount(
+    side: float, inner: float, y0: float, y1: float, tip: float, top: float
+) -> cq.Workplane:
+    """Grow one millimetre inward per millimetre of height from the side wall."""
+    wall = WIDTH / 2 - WALL
+    return (
+        cq.Workplane("XZ", origin=(0, y1, 0))
+        .polyline([
+            (side * wall, tip - (wall - inner)),
+            (side * inner, tip),
+            (side * inner, top),
+            (side * wall, top),
+        ])
+        .close()
+        .extrude(y1 - y0)
+    )
+
+
 def u_shell() -> cq.Workplane:
     outer = vertical_rounded_box(WIDTH, DEPTH, SHELL_BOTTOM, SHELL_TOP, CORNER_RADIUS)
     inner = vertical_rounded_box(
@@ -321,43 +360,33 @@ def u_shell() -> cq.Workplane:
     )
     body = outer.cut(inner).cut(front_opening)
 
-    # Short front returns give the four front screws a threaded face without
-    # entering the 80 mm speaker frame that lives between them.
+    front = FRONT_Y + FRONT_THICKNESS
+    rear = front + FRONT_TAB_DEPTH
     for side in (-1.0, 1.0):
-        for z0, z1 in FRONT_TAB_Z:
-            body = body.union(
-                block(
-                    side * (WIDTH / 2 - WALL),
-                    side * FRONT_TAB_INNER_X,
-                    FRONT_Y + FRONT_THICKNESS,
-                    FRONT_Y + FRONT_THICKNESS + FRONT_TAB_DEPTH,
-                    z0,
-                    z1,
-                )
-            )
+        lower = block(
+            side * (WIDTH / 2 - WALL), side * FRONT_TAB_INNER_X,
+            front, rear, SHELL_BOTTOM, FRONT_LOWER_TOP,
+        )
+        upper = sloped_mount(side, FRONT_TAB_INNER_X, front, rear, FRONT_RAMP_TIP, SHELL_TOP)
+        body = body.union(lower).union(upper)
 
-    # The corner posts carry the four through bolts from the floor to the lid.
-    for side in (-1.0, 1.0):
-        for index, (y0, y1) in enumerate(POST_Y):
-            body = body.union(
-                block(
-                    side * (WIDTH / 2),
-                    side * POST_INNER_X,
-                    y0,
-                    y1,
-                    SHELL_BOTTOM,
-                    SHELL_TOP,
-                )
-            )
-            body = body.cut(
-                cylinder_z(
-                    CHANNEL_DIAMETER / 2,
-                    SHELL_BOTTOM - 1.0,
-                    SHELL_TOP + 1.0,
-                    side * CHANNEL_X,
-                    CHANNEL_Y[index],
-                )
-            )
+    for x, y in LID_MOUNTS:
+        tab = sloped_mount(
+            math.copysign(1, x), abs(x) - 5, y - 6, y + 6, LID_TAB_BOTTOM, LID_POST_BOTTOM
+        )
+        # Continue the countersink down to the driver bore. A flat annular
+        # shoulder here would leave a ledge printing over empty space.
+        tab = tab.cut(cylinder_z(DRIVER_RADIUS, SHELL_BOTTOM, DRIVER_SHOULDER, x, y))
+        seat = plate_clearance(x, y, DRIVER_SHOULDER, LID_POST_BOTTOM, DRIVER_RADIUS)
+        body = body.union(tab.cut(seat))
+
+    for x, y in BASE_MOUNTS:
+        wall = math.copysign(WIDTH / 2, x)
+        edge = math.copysign(abs(x) - 4.5, x)
+        body = body.union(block(edge, wall, y - 5, y + 5, SHELL_BOTTOM, BASE_POST_TOP))
+        body = body.cut(cylinder_z(
+            PLATE_PILOT / 2, SHELL_BOTTOM, SHELL_BOTTOM + PLATE_PILOT_DEPTH, x, y
+        ))
 
     body = cut_rear_connectors(body)
     for x in (FRONT_SCREW_X, -FRONT_SCREW_X):
@@ -557,17 +586,11 @@ def add_lettering(body: cq.Workplane) -> cq.Workplane:
 def top_plate(cut_target: bool = True) -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, SHELL_TOP, HEIGHT, CORNER_RADIUS)
     body = add_top_features(body, cut_target=cut_target)
-    for x in (CHANNEL_X, -CHANNEL_X):
-        for y in CHANNEL_Y:
-            body = body.cut(
-                cylinder_z(
-                    INSERT_HOLE_DIAMETER / 2,
-                    SHELL_TOP,
-                    SHELL_TOP + INSERT_DEPTH,
-                    x,
-                    y,
-                )
-            )
+    for x, y in LID_MOUNTS:
+        body = body.union(cylinder_z(LID_POST_RADIUS, LID_POST_BOTTOM, SHELL_TOP, x, y))
+        body = body.cut(cylinder_z(
+            PLATE_PILOT / 2, LID_POST_BOTTOM, LID_POST_BOTTOM + PLATE_PILOT_DEPTH, x, y
+        ))
     return body
 
 
@@ -912,14 +935,8 @@ def tie_mounts() -> cq.Compound:
 def bottom_plate() -> cq.Workplane:
     body = vertical_rounded_box(WIDTH, DEPTH, 0.0, BOTTOM_THICKNESS, CORNER_RADIUS)
     body = body.union(tie_mounts())
-    for x in (CHANNEL_X, -CHANNEL_X):
-        for y in CHANNEL_Y:
-            body = body.cut(
-                cylinder_z(SCREW_HEAD_DIAMETER / 2, -1.0, SCREW_HEAD_DEPTH, x, y)
-            )
-            body = body.cut(
-                cylinder_z(SCREW_HOLE_DIAMETER / 2, -1.0, BOTTOM_THICKNESS + 0.1, x, y)
-            )
+    for x, y in BASE_MOUNTS:
+        body = body.cut(plate_clearance(x, y, 0, BOTTOM_THICKNESS))
     return charger_rails(body)
 
 
@@ -1291,11 +1308,10 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     frame_half = SPEAKER_FRAME_SIZE / 2
     frame_bottom = GRILLE_XZ[1] - frame_half
     frame_top = GRILLE_XZ[1] + frame_half
-    for z0, z1 in FRONT_TAB_Z:
-        assert z1 <= frame_bottom or z0 >= frame_top, (
-            "a front return collides with the speaker frame"
-        )
-    assert abs(GRILLE_XZ[0]) + frame_half < POST_INNER_X
+    frame_edge = abs(GRILLE_XZ[0]) + frame_half
+    assert FRONT_LOWER_TOP < frame_bottom
+    assert FRONT_RAMP_TIP - (frame_edge - FRONT_TAB_INNER_X) > frame_top
+    assert BASE_POST_TOP < frame_bottom and LID_TAB_BOTTOM > frame_top
     assert (
         GRILLE_XZ[0] - GRILLE_HOLE_FIELD_RADIUS > -FRONT_PANEL_WIDTH / 2
         and GRILLE_XZ[0] + GRILLE_HOLE_FIELD_RADIUS < FRONT_PANEL_WIDTH / 2
@@ -1316,11 +1332,13 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     assert SPEAKER_PILOT_DEPTH <= SPEAKER_BOSS_HEIGHT + FRONT_THICKNESS - 1.0, (
         "the speaker pilot is too deep for the panel and boss"
     )
+    lower, upper = FRONT_SCREW_Z
+    radius = INSERT_HOLE_DIAMETER / 2
+    assert SHELL_BOTTOM + radius < lower < FRONT_LOWER_TOP - radius
+    ramp_at_insert = FRONT_RAMP_TIP - (FRONT_SCREW_X - FRONT_TAB_INNER_X)
+    assert (upper - ramp_at_insert) / math.sqrt(2) > radius + 1
+    assert upper + radius < SHELL_TOP
     for z in FRONT_SCREW_Z:
-        assert any(
-            z0 + INSERT_HOLE_DIAMETER / 2 <= z <= z1 - INSERT_HOLE_DIAMETER / 2
-            for z0, z1 in FRONT_TAB_Z
-        ), "a front screw misses its return"
         assert (
             FRONT_PANEL_BOTTOM + SCREW_HEAD_DIAMETER / 2
             <= z
@@ -1338,16 +1356,16 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
     assert FRONT_SCREW_X + INSERT_HOLE_DIAMETER / 2 < WIDTH / 2 - WALL, (
         "a front screw insert breaks the return edge"
     )
-    for index, (y0, y1) in enumerate(POST_Y):
-        assert (
-            y0 + CHANNEL_DIAMETER / 2 < CHANNEL_Y[index] < y1 - CHANNEL_DIAMETER / 2
-        ), "a through bolt channel breaks its corner post"
-    assert CHANNEL_X - CHANNEL_DIAMETER / 2 > POST_INNER_X, (
-        "a through bolt channel breaks its corner post"
-    )
-    assert CHANNEL_X + CHANNEL_DIAMETER / 2 < WIDTH / 2, (
-        "a through bolt channel breaks the side wall"
-    )
+    assert LID_POST_BOTTOM + PLATE_PILOT_DEPTH <= HEIGHT - 2
+    for thickness in (BOTTOM_THICKNESS, LID_POST_BOTTOM - LID_TAB_BOTTOM):
+        assert 0 < PLATE_SCREW_LENGTH - thickness <= PLATE_PILOT_DEPTH - 1
+    # With the base off, the whole shaft must clear the lower posts, not
+    # just the screw tip at the tab. Allow an 8 mm diameter driver.
+    for x, y in LID_MOUNTS:
+        driver = cylinder_z(4, 0, DRIVER_SHOULDER, x, y).union(
+            cylinder_z(3, DRIVER_SHOULDER, LID_TAB_BOTTOM, x, y)
+        )
+        assert parts["U_shell"].intersect(driver).val().Volume() < 0.001, (x, y)
     for dx in (-half, half):
         for dz in (-half, half):
             px = GRILLE_XZ[0] + dx
@@ -1358,23 +1376,9 @@ def validate(parts: dict[str, cq.Workplane]) -> None:
                 < pz
                 < FRONT_PANEL_TOP - boss_radius
             ), "a speaker pilot boss overhangs the front panel"
-    for x in (CHANNEL_X, -CHANNEL_X):
-        for y in CHANNEL_Y:
-            assert abs(x) + SCREW_HEAD_DIAMETER / 2 < WIDTH / 2, (
-                "a through bolt counterbore breaks the plate edge"
-            )
-            assert abs(y) + SCREW_HEAD_DIAMETER / 2 < DEPTH / 2, (
-                "a through bolt counterbore breaks the plate edge"
-            )
-            for corner_x in (-(WIDTH / 2 - CORNER_RADIUS), WIDTH / 2 - CORNER_RADIUS):
-                for corner_y in (
-                    -(DEPTH / 2 - CORNER_RADIUS),
-                    DEPTH / 2 - CORNER_RADIUS,
-                ):
-                    assert (
-                        math.hypot(x - corner_x, y - corner_y)
-                        > CORNER_RADIUS + SCREW_HEAD_DIAMETER / 2
-                    ), "a through bolt counterbore breaks the rounded corner"
+    for x, y in BASE_MOUNTS:
+        assert abs(x) + SCREW_HEAD_DIAMETER / 2 < WIDTH / 2
+        assert abs(y) + SCREW_HEAD_DIAMETER / 2 < DEPTH / 2 - CORNER_RADIUS
     for dx in (-half, half):
         for dz in (-half, half):
             px = GRILLE_XZ[0] + dx

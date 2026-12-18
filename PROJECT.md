@@ -6,17 +6,17 @@ Raconteur is a contactless desktop music player concept. A PN532 reader would re
 
 Run `./cube.py` with uv and the DejaVu Sans font installed. The script builds the assembly in millimetres, checks each solid and tests the printed parts for intersections. It writes `Raconteur.step`, a coloured `Raconteur.glb` preview and seventeen STL files to `upright/`, including the separate `reader_test.stl` test piece, which is not an assembly part. The preview shows one sample diffuser and the ring switched off. The switches, fasteners and electronics are omitted.
 
-The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. Printed test pieces include dial trials, lid and divider prints, and the reader and first screw coupons; all other fits in `cube.py` are nominal.
+The nominal body measures **148 × 124 × 130 mm** (width, depth, height), excluding the projecting controls and puck. The front faces negative Y. Edit the dimensions near the top of [`cube.py`](cube.py) and regenerate before slicing. Printed test pieces include dial trials, lid and divider prints, the reader and two screw coupons; all other fits in `cube.py` are nominal.
 
 ### Printing and trial assembly
 
-For a separate screw fit test, run `./screw_test.py`. Print both pieces in `upright/screw_test.stl` as exported at 100% in the intended enclosure material. The available self-tapping screws for plastic are countersunk M3 in 14 and 25 mm lengths, with a measured 2.96 mm thread outside diameter, 2.36 mm root and 5.31 mm head. They are a possible alternative to heat inserts; the enclosure model still uses inserts and its through bolts.
+The lid and base each take four **M3 × 14 mm countersunk self-tapping screws for plastic**. The length includes the head. The screws measure 2.96 mm across the threads, 2.36 mm at the root and 5.31 mm across the head. The 25 mm screws are too long.
 
-The next print compares 2.8, 2.9 and 3.0 mm pilots. The largest is wider than the measured thread, so check whether the screw grips at all. First check that the 14 mm screw passes freely through the 3.6 mm hole in the loose plate and that the head sits at or below the surface in the 5.8 mm countersink. The 90° angle is nominal.
+The 3.0 mm pilot measured 2.5 mm on the printed block. The screw passed freely through the 3.6 mm clearance hole. The model uses a 6.2 mm countersink at 90°, allowing the head to sit 0.2 mm deeper than on the previous print. This is the chosen size, not a measured fit.
 
-Rest the 3 mm plate on the 9 mm posts with the countersinks up. Start with the 2.8 mm pilot. Compare driving effort, cracking and grip after removal and refitting. Each pilot is 13 mm deep.
+For an optional comparison, `./screw_test.py` exports `upright/screw_test.stl` with 3.1, 3.2 and 3.3 mm pilots. To check head seating with the chosen pilot, print just the new 3 mm plate and place it on the second block with the countersinks up. Use the 14 mm screw in the post labelled 3.0.
 
-Use the meshes at 100%. They're oriented for printing. Check the upper front tabs on the upright shell in the slicer. They may need local supports. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
+Use the meshes at 100%. They're oriented for printing. The four lid tabs and two upper front returns grow out from the upright shell at 45° so they can print without support towers. Check the horizontal insert holes in the slicer. Use the matching `U_shell.stl` and `front_panel.stl`: the upper front holes moved up 4 mm on both parts. The top has 1.0 mm of plastic over the light channel, five layers at 0.2 mm.
 
 Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together as **one object with two parts**. Keep their relative positions. Check the first layer for the 36 mm disc and all 36 fine marks. Both colours touch the bed. The graphite extends 0.6 mm into the lid, so there's no gap to bridge under the puck.
 
@@ -26,8 +26,9 @@ Import `top_plate.stl` (warm grey) and `reader_target.stl` (graphite) together a
    The speaker has an 80 mm rounded square frame, a 77 mm moving area and a raised 70 mm ring inside it. Nothing sits behind the speaker: there's about 43 mm to the battery holder at its lower edge and more than 100 mm to the rear wall behind its centre, so its depth doesn't constrain the layout. The four mounting holes lie on a 60 mm square. Verify the assumed 4 mm clearance holes, the 2.5 mm screw pilots and the 5 mm standoff before fastening. Check surround travel.
 3. Use **full-size, plate-mount MX switches**. The square 14 × 14 mm openings have straight edges for the clips and a local plate thickness of 1.5 mm. Trial-fit the printed cross sockets and check that each cap clears the switch housing throughout its travel.
 4. Check the 43.4 × 41.1 mm reader pocket against the measured 42.8 × 40.5 mm board. It's 4.8 mm deep to bring the reader closer to the puck. Test tag range through the remaining 3.2 mm of plastic (2.6 mm warm grey and 0.6 mm graphite). The puck has an optional tag recess. Fit the black divider from below with two small screws (nominal M2, 1.7 mm pilots). The divider is 2 mm deeper for the 10 mm strip, so check screw lengths before tightening.
-5. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell into place before fitting the battery holder.
-6. Four M3 bolts run from the base through the corner posts to inserts in the lid. Four recessed front screws enter inserts in the shell tabs. Check the nominal 4.2 × 6 mm insert pockets against the selected inserts. Choose lengths that engage without bottoming out. The two vertical seams leave 0.25 mm per side.
+5. With the base and front off, lower the lid onto the shell. Its four 9 mm diameter posts project 8 mm and rest on the internal tabs. Drive four screws upwards through the tabs from the open bottom. The model clears an 8 mm diameter shaft with a 6 mm tip for the final millimetre where the bore tapers into the countersink. The heads are 106 mm inside the shell, so allow extra reach for the handle. Start all four screws before tightening.
+6. Thread the ties through the raised bridges before placing the boards. Install the charger and slide the shell and lid into place from behind before fitting the battery holder. Drive four more screws through the base into the short lower posts. Both the base and the lid tabs are 4 mm thick, giving about 10 mm of screw penetration in a 12 mm deep pilot.
+7. Fit the front last. Its four recessed M3 screws still use inserts in the front returns. Check the 4.2 × 6 mm insert pockets against the selected inserts. The two vertical seams leave 0.25 mm per side. For service, remove the front and base first, sliding the shell back to clear the charging socket before lifting it.
 
 ### PN532 reader
 
@@ -210,7 +211,11 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 12. **Divider roof and posts.** A print let a sliver of light past the divider roof edge. Increasing the diameter by 0.1 mm and then another 0.2 mm still left a loose fit. A further 0.3 mm increase was reverted in the model. The slots moved 0.4 mm inward, and the divider posts were shortened 0.8 mm so the divider seats before the posts touch the lid.
 13. **Flush reader target.** The recessed puck seat was replaced with a flush graphite disc and 36 fine marks to avoid bridging under the face-down lid. The reader pocket was deepened to leave 3.2 mm of plastic under the board.
 14. **Reader mount and revised test fit.** The measured PN532 went into a 43.4 × 41.1 × 4.8 mm pocket in the lid. With small M2 screws unavailable, two fixed lips and two glue-on printed tabs replaced the screws. The first single-colour test piece's fixed lips sagged, so they were raised 0.2 mm. The revised test piece fitted the board well; tag range, the tabs and the full lid remain untested.
-15. **Screw fit tests.** The first print had 2.5, 2.6 and 2.7 mm pilots. The screw wouldn't start in the smallest hole and was snug in the largest. The threads caught in the plate's 3.4 mm through-hole and the head sat proud of the 5.31 mm countersink. The next test widens both openings and tries three larger pilots instead of repeating the 2.7 mm trial.
+15. **Screw fit tests.** The first print had 2.5, 2.6 and 2.7 mm pilots. The screw wouldn't start in the smallest hole and was snug in the largest. The threads caught in the plate's 3.4 mm through-hole and the head sat proud of the 5.31 mm countersink.
+16. **Second screw trial.** The second print had 2.8, 2.9 and 3.0 mm pilots. Driving the screw into the 2.9 mm pilot nearly stripped the screw. Even 3.0 mm took considerable effort by hand. Measuring that hole explained why: it printed at 2.5 mm. That fit settled the choice of a 3.0 mm nominal pilot. The screw slid freely through the 3.6 mm through-hole, but the head sat slightly proud in the 5.8 mm countersink.
+
+17. **Independent lid and base.** Four full-height bolt channels gave way to short lower posts and four upper tabs. Staggering them leaves a straight screwdriver path to each lid screw through the open bottom.
+18. **Sloped shell mounts.** The upper mounts now print on 45° ramps. The front insert centres moved from 112 to 116 mm above the base to leave plastic under the inserts while clearing the nominal speaker frame by 1 mm.
 
 ## Handoff
 
@@ -227,6 +232,7 @@ This section records where the upright design stands, so work can resume without
 - **Rear:** USB-C opening and a charging light only. No headphone jack.
 - **Reader mount:** the measured PN532 sits in a 43.4 × 41.1 × 4.8 mm pocket in the lid. Small enough screws weren't available, so two fixed lips and two replaceable tabs hold the board instead. Glue the tabs only to the lid. Cut them off for service. The single-colour `reader_test.stl` coupon is not an assembly part. Its revised version fits the board; tag range, the tabs and the full lid are untested.
 - **Mounting:** cable ties are preferred over bespoke mounts. The base has raised tie bridges, so nothing shows underneath.
+- **Fasteners:** the lid and base screw separately to the shell with 14 mm countersunk screws for plastic. Use 3.0 mm pilots, 3.6 mm clearance holes and 6.2 mm countersinks. Keep the four front inserts separate from these mounts.
 - **Storage:** audio on a microSD breakout inside the case, managed over WiFi.
 - **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
 - **Controller:** ESP32-C3 SuperMini, with the pin assignments in Hardware plans. The full design leaves little pin headroom.
@@ -247,7 +253,7 @@ This section records where the upright design stands, so work can resume without
 - Which amplifier board is on hand.
 - Tag range through the lid, the glued tabs, the full lid, visibility in white PLA and the two-colour target and marks remain untested. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility. Check solder clearance, the measured header offsets and the estimated SPI pin-row position on the full lid.
 - Check for light leaking past the loose roof edge and between segments. Check visibility when idle before printing the whole lid.
-- Printed pieces include dial trials, lid and divider prints, and the reader and first screw coupons. All other clearances in `cube.py` are nominal until trial-fitted.
+- Trial-fit the new lid tabs and base posts. Check grip after refitting and head seating in the assembled parts.
 - Pin budget: the full design needs about 15 pins and the ESP32-C3 SuperMini has about 11 free. The three front keys may need to share one ADC resistor ladder, or the design may need another board.
 
 ## Unknowns and outstanding work

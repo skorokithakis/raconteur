@@ -11,7 +11,7 @@ import cadquery as cq
 
 
 def main() -> None:
-    pilots = [(-14, 2.8), (0, 2.9), (14, 3.0)]
+    pilots = [(-14, 3.1), (0, 3.2), (14, 3.3)]
     base = cq.Workplane("XY").box(42, 20, 2).translate((0, -4, 1))
     for x, diameter in pilots:
         post = cq.Workplane("XY", origin=(x, 0, 2)).circle(4.5).extrude(13)
@@ -21,13 +21,14 @@ def main() -> None:
         )
         base = base.union(post).cut(bore).cut(label)
 
-    # The first plate caught the threads and left the 5.31 mm head proud.
+    # The 5.8 mm countersink left the head slightly proud. At 90 degrees,
+    # widening the opening by 0.4 mm lets the head sit 0.2 mm deeper.
     plate = (
         cq.Workplane("XY")
         .box(42, 10, 3)
         .faces(">Z").workplane()
         .pushPoints([(x, 0) for x, _ in pilots])
-        .cskHole(3.6, 5.8, 90)
+        .cskHole(3.6, 6.2, 90)
         .translate((0, 15, 1.5))
     )
     parts = cq.Compound.makeCompound([base.val(), plate.val()])
