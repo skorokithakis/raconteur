@@ -154,7 +154,7 @@ These are plans, not fitted or validated hardware. The ESP32-S3 SuperMini pins b
 - **Reader:** PN532 NFC reader. It reads the tags. On the cube it sits in a pocket in the top lid; on the deck it was planned behind the central stage, reading through the 1.7 mm central window. Reader range through printed parts still needs testing.
 - **Control:** EC11 rotary encoder with push, half shaft, listed at 20 mm. The push switch could take on a function that would otherwise need a separate control. Dial fit has been trialled on the upright, where the current 18.8 mm dial is untested.
 - **Audio:** an existing speaker has mounting holes. Measure it and the available parts before designing its mount. An amplifier board is also planned.
-- **Power:** a USB-C charging board and two 18650 cells in a holder. The cells, holder, and their fit are not validated.
+- **Power:** a USB-C charging board and two 18650 cells in a holder. The cells, holder, and their fit are not validated. The TP4056-style charger charges a single cell, so the two cells must be wired in parallel. Many two-cell holders are wired in series, so check the holder. An MT3608 boost module on hand would make the 5 V rail. Two Pololu Mini Pushbutton Power Switch LV boards would switch the power; see [Power switching](#power-switching).
 - **Display:** the upright design uses the hidden ring. The deck still has five separate meter slots.
 
 ### Controller pin assignments
@@ -166,14 +166,31 @@ ESP32-S3 SuperMini, the planned enclosure board. These assignments are agreed wi
 | Encoder A | 1 | Quadrature input with the internal pull-up enabled in firmware. |
 | Encoder B | 2 | Quadrature input with the internal pull-up enabled in firmware. |
 | Push switch | 4 | Internal pull-up, switch to ground, debounced in firmware. |
-| NeoPixel data | 5 | Strip powered from the 5 V pin. |
+| NeoPixel data | 5 | Strip powered from the 5 V rail through the ring power switch. |
 | I2S BCLK, LRCLK, data out | 6, 7, 8 | For an I2S amplifier. GPIO 8 is the controller's data output and goes to the amplifier's DIN. The ESP32-S3 has no DAC. |
 | SPI SCK, MOSI, MISO | 12, 11, 13 | Shared by the microSD card and the PN532. |
 | microSD chip select | 10 | |
 | PN532 chip select | 9 | |
 | Keys: previous, play, next | 14, 15, 16 | Solder pads on the back of the board. |
+| Main power off | Unassigned | High pulse to the main switch's OFF pin, with a 100 kΩ pull-down. See [Power switching](#power-switching) for pin restrictions. |
+| Ring power | Unassigned | Pulses the ring switch's CTRL pin, then floats. |
 
-The full design needs 15 pins. The header has 15 GPIOs (1 to 13, 43 and 44), so the keys use back pads to keep the header free of the strapping pin GPIO 3 and the UART pins GPIO 43 and 44. These three stay spare, with more pads on the back for an amplifier shutdown pin, the PN532 interrupt or battery sensing. GPIO 0 (BOOT) and 19 and 20 (USB) don't reach the header, and GPIO 48 drives the onboard RGB LED. Among the back pads, GPIO 45 and 46 are also strapping pins. GPIO 33 to 37 are free only when neither the flash nor the PSRAM uses octal mode, as on the common ESP32-S3FH4R2 SuperMini. Check the chip marking on the board on hand before using them.
+The full design needs 15 pins, plus two for power switching. The header has 15 GPIOs (1 to 13, 43 and 44), so the keys use back pads to keep the header free of the strapping pin GPIO 3 and the UART pins GPIO 43 and 44. These three stay spare, with more pads on the back for the two power switch pins, an amplifier shutdown pin, the PN532 interrupt or battery sensing. GPIO 0 (BOOT) and 19 and 20 (USB) don't reach the header, and GPIO 48 drives the onboard RGB LED. Among the back pads, GPIO 45 and 46 are also strapping pins. GPIO 33 to 37 are free only when neither the flash nor the PSRAM uses octal mode, as on the common ESP32-S3FH4R2 SuperMini. Check the chip marking on the board on hand before using them.
+
+### Power switching
+
+The aim is to cut power to everything when the player is not playing, and to the light ring when it is not glowing. This is a plan. None of it is bought, wired or tested.
+
+The power path is: cells, then the charger board's OUT+, then the main power switch, then the MT3608 boost, then the 5 V rail. The charger sits before the switch, so the cells still charge when the player is off. Both switches are Pololu Mini Pushbutton Power Switch LV boards (item 2808). Pololu lists them at 2.2 to 16 V, 3 A continuous and about 0.01 µA when off.
+
+- **Switching on:** the play key connects the main switch's A pin to ground. Pololu calls this on-only operation: a press switches the player on and does nothing while it is on.
+- **Sharing the play key:** the ESP32 also reads the play key. Connect the key to A and to the GPIO through two 1N4148 diodes, cathodes towards the key. Without them, the unpowered ESP32's pin loads A and can block or cause switch-on.
+- **Switching off:** after playback stops and a timeout passes, the ESP32 pulses the main switch's OFF pin high. A 100 kΩ pull-down keeps OFF low while the ESP32 boots. Use a pin that is not a strapping pin and stays low during boot. GPIO 43 is unsuitable, because it is the UART transmit pin and idles high. The firmware can also switch off at low battery voltage.
+- **Ring power:** the second switch sits between the 5 V rail and the strip. One GPIO drives its CTRL pin: a high pulse switches the strip on, a low pulse switches it off, and the pin floats between pulses. Drive the data line low before cutting strip power, or the data pin powers the strip through the first LED and it may glow dimly. Dark NeoPixels draw about 0.6 to 1 mA each, so this saves about 10 to 16 mA, or about 4 % of the estimated playback current. It is the less valuable of the two switches.
+- **Indicator LEDs:** most of each switch's on-state current, about 210 µA per volt, goes to its red LED. Remove the LEDs to save about 0.8 mA each.
+- **Consequences:** the PN532 has no power when the player is off, so a tag cannot wake it. Press the play key, wait for boot, then place the tag. WiFi upload only works while the player is on.
+
+Rejected: low-side N-channel MOSFET modules such as the IRF520 and D4184 boards. Switching the strip's ground lets current return through the data line into the ESP32 pin. A bare P-channel MOSFET driven from a 3.3 V pin cannot switch off a 5 V supply without an extra transistor.
 
 ### Bench board pin assignments
 
@@ -222,6 +239,7 @@ The PlatformIO project in `firmware/` uses the Arduino framework and Adafruit Ne
 17. **Independent lid and base.** Four full-height bolt channels gave way to short lower posts and four upper tabs. Staggering them leaves a straight screwdriver path to each lid screw through the open bottom.
 18. **Sloped shell mounts.** The upper mounts now print on 45° ramps. The front insert centres moved from 112 to 116 mm above the base to leave plastic under the inserts while clearing the nominal speaker frame by 1 mm.
 19. **Controller change.** The full design needs about 15 pins, and the ESP32-C3 SuperMini had about 11 free. Rather than read the three front keys through one resistor ladder, the controller became an ESP32-S3 SuperMini, which gives each part its own pins and a second core for audio and WiFi.
+20. **Power switching plan.** Battery drain, not the MT3608's output, was the concern. The boost costs roughly 10 to 15 % of the load, while an always-on ESP32, PN532 and dark ring would flatten the cells in weeks. The plan became a Pololu latching switch that cuts everything when the player is not playing, and a second one for the ring. The cost is that a tag can no longer wake the player.
 
 ## Handoff
 
@@ -243,6 +261,7 @@ This section records where the upright design stands, so work can resume without
 - **Firmware:** a custom PlatformIO project in `firmware/`, using the Arduino framework and Adafruit NeoPixel. ESPHome was rejected because its media player has no microSD source or WiFi upload, so the final firmware would need custom code anyway.
 - **Controller:** ESP32-S3 SuperMini, with the pin assignments in Hardware plans. Rejected: the ESP32-C3 SuperMini, which was short of pins and would have needed a resistor ladder for the keys.
 - **Materials:** exterior in white or silver PLA (undecided), black PLA for the divider.
+- **Power switching:** a Pololu Mini Pushbutton Power Switch LV cuts all power when the player is not playing. The play key switches it on and the ESP32 switches it off. A second one switches the light ring when it is dark. Details are in [Power switching](#power-switching). Rejected: low-side N-channel MOSFET modules.
 
 ### Measured parts
 
@@ -256,7 +275,9 @@ This section records where the upright design stands, so work can resume without
 
 ### Open questions
 
-- Which amplifier board is on hand.
+- Which amplifier board is on hand. At high volume, a loud bass note during a WiFi transmit may need more than the roughly 1 A the MT3608 can give at 5 V from one cell, which could reset the ESP32.
+- Whether the battery holder is wired in series or in parallel.
+- Which GPIOs drive the main switch's OFF pin and the ring switch's CTRL pin.
 - Tag range through the lid, the glued tabs, the full lid, visibility in white PLA and the two-colour target and marks remain untested. The single-colour `reader_test.stl` cannot check the exact two-colour target or mark visibility. Check solder clearance, the measured header offsets and the estimated SPI pin-row position on the full lid.
 - Check for light leaking past the loose roof edge and between segments. Check visibility when idle before printing the whole lid.
 - Trial-fit the new lid tabs and base posts. Check grip after refitting and head seating in the assembled parts.
@@ -270,6 +291,7 @@ This section records where the upright design stands, so work can resume without
 - Trial-fit the current 18.8 mm dial, the controller and the holder. Test the glue-on reader tabs and remaining board mounts, then check cable routing, strain relief and service access.
 - Write firmware that maps tag IDs to audio tracks.
 - Validate battery holder fit, charging, protection, heat, and mechanical retention.
+- Bench test both power switches: switch-on from the play key, self-shutdown, the off-state current of the whole build and the dark ring with its power cut. Find a place for both boards in the case.
 
 ## Limitations and safety
 
